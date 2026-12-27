@@ -19,9 +19,13 @@
   <link rel="stylesheet" href="css/sections.css">
   <link rel="stylesheet" href="css/sections-b.css">
   <link rel="stylesheet" href="css/motion.css">
+  <link rel="stylesheet" href="css/fieldkit.css">
+  <link rel="stylesheet" href="css/fieldkit-b.css">
   <script>document.documentElement.classList.replace('no-js', 'js');document.documentElement.classList.add('is-loading');</script>
   <noscript><style>.preloader{display:none!important}.hero-word{transform:none!important}[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
   <script src="script.js" defer></script>
+  <script src="js/fieldkit.js" defer></script>
+  <script src="js/fieldkit-b.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -134,35 +138,60 @@
             </div>
           </div>
 
-          <div class="hero-visual" aria-hidden="true">
+          <div class="hero-visual">
             <div class="pass-stage">
-              <div class="pass-card" data-tilt>
-                <span class="tape tape--tl"></span>
-                <span class="tape tape--tr"></span>
-                <div class="pass-head"><span>Field Pass</span><span>No. 001</span></div>
-                <div class="pass-id">
-                  <div class="pass-photo"><span>HA</span></div>
-                  <div class="pass-idtext">
-                    <strong>HARSH<br>AGHERA</strong>
-                    <small>ID — ENG25CS1031</small>
+              <div class="pass-card" data-tilt data-pass-card tabindex="0" role="button" aria-pressed="false" aria-label="Field pass. Flip it to read how I operate and track collected stamps.">
+                <div class="pass-flipper">
+                  <div class="pass-face pass-face--front">
+                    <span class="tape tape--tl"></span>
+                    <span class="tape tape--tr"></span>
+                    <div class="pass-head"><span>Field Pass</span><span>No. 001 · flip ↻</span></div>
+                    <div class="pass-id">
+                      <div class="pass-photo"><span>HA</span></div>
+                      <div class="pass-idtext">
+                        <strong>HARSH<br>AGHERA</strong>
+                        <small>ID — ENG25CS1031</small>
+                      </div>
+                    </div>
+                    <dl class="pass-rows">
+                      <div><dt>Role</dt><dd>Aspiring FDE</dd></div>
+                      <div><dt>Base</dt><dd>Bengaluru, IN</dd></div>
+                      <div><dt>Stack</dt><dd>Full-stack × AI</dd></div>
+                      <div><dt>Status</dt><dd><span class="pulse-dot"></span>Open to internships</dd></div>
+                    </dl>
+                    <div class="pass-foot">
+                      <div class="barcode"></div>
+                      <span>FDE / 2027</span>
+                    </div>
+                    <div class="pass-stamp" aria-hidden="true">
+                      <svg viewBox="0 0 120 120" class="stamp-svg">
+                        <defs><path id="stamp-circle" d="M60,60 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"/></defs>
+                        <text><textPath href="#stamp-circle">OPEN TO INTERN ✦ SHIP IT ✦ OPEN TO INTERN ✦ SHIP IT ✦ </textPath></text>
+                        <path class="stamp-spark" d="M60 42c1 8 5.5 12.5 13.5 13.5C65.5 56.5 61 61 60 69c-1-8-5.5-12.5-13.5-13.5C54.5 54.5 59 50 60 42Z"/>
+                      </svg>
+                    </div>
                   </div>
-                </div>
-                <dl class="pass-rows">
-                  <div><dt>Role</dt><dd>Aspiring FDE</dd></div>
-                  <div><dt>Base</dt><dd>Bengaluru, IN</dd></div>
-                  <div><dt>Stack</dt><dd>Full-stack × AI</dd></div>
-                  <div><dt>Status</dt><dd><span class="pulse-dot"></span>Open to internships</dd></div>
-                </dl>
-                <div class="pass-foot">
-                  <div class="barcode"></div>
-                  <span>FDE / 2027</span>
-                </div>
-                <div class="pass-stamp">
-                  <svg viewBox="0 0 120 120" class="stamp-svg">
-                    <defs><path id="stamp-circle" d="M60,60 m-42,0 a42,42 0 1,1 84,0 a42,42 0 1,1 -84,0"/></defs>
-                    <text><textPath href="#stamp-circle">OPEN TO INTERN ✦ SHIP IT ✦ OPEN TO INTERN ✦ SHIP IT ✦ </textPath></text>
-                    <path class="stamp-spark" d="M60 42c1 8 5.5 12.5 13.5 13.5C65.5 56.5 61 61 60 69c-1-8-5.5-12.5-13.5-13.5C54.5 54.5 59 50 60 42Z"/>
-                  </svg>
+                  <div class="pass-face pass-face--back" aria-hidden="true">
+                    <span class="tape tape--tl"></span>
+                    <span class="tape tape--tr"></span>
+                    <div class="pass-head"><span>Field Pass · Back</span><span>flip ↺</span></div>
+                    <p class="pass-back-title">How I <em>operate.</em></p>
+                    <ol class="pass-rules">
+                      <li><span>01</span><p><strong>Listen before building.</strong> The ticket is rarely the real problem.</p></li>
+                      <li><span>02</span><p><strong>Ship the whole loop.</strong> Data, API, UI — and the docs.</p></li>
+                      <li><span>03</span><p><strong>Stay until it works.</strong> For the person actually using it.</p></li>
+                    </ol>
+                    <div class="pass-back-stamps" aria-label="Collected field stamps">
+                      <span class="mini-stamp" data-mini-stamp="listen"><i>01</i>Listen</span>
+                      <span class="mini-stamp" data-mini-stamp="build"><i>02</i>Build</span>
+                      <span class="mini-stamp" data-mini-stamp="prove"><i>03</i>Prove</span>
+                      <span class="mini-stamp" data-mini-stamp="ship"><i>04</i>Ship</span>
+                    </div>
+                    <div class="pass-foot pass-foot--back">
+                      <span data-pass-ready>Catch all 4 stamps as you explore</span>
+                      <span><b data-mini-count>0</b>/4</span>
+                    </div>
+                  </div>
                 </div>
               </div>
               <div class="float-note float-note--a">currently: turning messy problems into shipped software →</div>
@@ -225,6 +254,52 @@
         <div class="mission-body">
           <p class="mission-lede" data-reveal>I’m <mark>Harsh Aghera</mark>, a Computer Science undergrad at Dayananda Sagar University, Bengaluru (CGPA 9.12), with a Diploma in Computer Science from Sanjay Ghodawat Polytechnic, Atigre. My path here ran through a 45-day full-stack sprint, a lot of LeetCode, and a stubborn habit of finishing what I start.</p>
           <p class="mission-lede mission-lede--second" data-reveal style="--d:.1s">What pulls me toward forward-deployed work is the range: one day you’re untangling a hostel warden’s approval flow, the next you’re making an LLM grade a candidate’s code, the next you’re chasing 793× out of a GPU. I like problems with real users attached — and being the person who turns a muddled requirement into something working.</p>
+        </div>
+
+        <!-- interactive: translator desk -->
+        <div class="translator" id="translator" data-tr="passmate" data-reveal>
+          <div class="translator-head">
+            <div>
+              <span class="translator-kicker"><i></i> Interactive · The translator desk</span>
+              <h3 class="translator-title">Messy problem in. <em>Shipped thing out.</em></h3>
+            </div>
+            <p class="translator-hint">Pick a real brief I’ve worked on and watch it translate ↓</p>
+          </div>
+          <div class="translator-chips" role="group" aria-label="Choose a messy problem">
+            <button class="translator-chip is-active" type="button" data-translate="passmate" aria-pressed="true">“Wardens drown in paper passes”</button>
+            <button class="translator-chip" type="button" data-translate="prepflow" aria-pressed="false">“Interview prep feels generic”</button>
+            <button class="translator-chip" type="button" data-translate="deliveriq" aria-pressed="false">“Delivery ETAs are guesses”</button>
+            <button class="translator-chip" type="button" data-translate="cuda" aria-pressed="false">“A 140-second physics sim”</button>
+          </div>
+          <div class="translator-stage" id="translator-stage" aria-live="polite">
+            <div class="translator-sheet">
+              <div class="translator-sheet-top">
+                <span data-tr-kicker>Brief 01 · Campus operations</span>
+                <span class="translator-stamp" data-tr-stamp>Shipped → Passmate</span>
+              </div>
+              <div class="translator-steps">
+                <div class="tr-step">
+                  <span class="tr-num">01 · Listen</span>
+                  <h4 data-tr-listen-title>Five roles, one paper trail.</h4>
+                  <p data-tr-listen>Students, parents, wardens and guards all needed a different view of the same request. The real bottleneck was trust: who approved what, and when.</p>
+                </div>
+                <div class="tr-step">
+                  <span class="tr-num">02 · Build</span>
+                  <h4 data-tr-build-title>One REST API, five permissions.</h4>
+                  <p data-tr-build>React + TypeScript on top of Node/Express and SQLite, with JWT + OTP auth and role-based access for every actor in the flow.</p>
+                </div>
+                <div class="tr-step">
+                  <span class="tr-num">03 · Ship</span>
+                  <h4 data-tr-ship-title>A QR pass with a memory.</h4>
+                  <p data-tr-ship>Parent and warden approvals, late-return flags, emergency overrides and an audit trail guards can actually check.</p>
+                </div>
+              </div>
+              <div class="translator-foot">
+                <p data-tr-outcome>Shipped as Passmate — a working gate-pass system with a live demo and source on GitHub.</p>
+                <a class="translator-link" data-tr-link href="#demo-passmate">Try the warden’s desk <svg class="icon"><use href="#i-arrow-down"/></svg></a>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="craft-grid">
@@ -299,11 +374,11 @@
       <div class="container">
         <div class="section-head section-head--light">
           <span class="section-label" data-reveal><i>02</i> Selected Work</span>
-          <span class="section-note" data-reveal style="--d:.1s">Four problems, four shipped answers</span>
+          <span class="section-note" data-reveal style="--d:.1s">Four shipped answers — with working demos inside</span>
         </div>
         <div class="work-head">
           <h2 class="section-title section-title--light" id="work-title" data-reveal>Things I’ve <em>shipped</em><br>from scratch.</h2>
-          <p class="work-intro" data-reveal style="--d:.15s">Campus operations, AI interview prep, delivery ETAs and a GPU-native physics simulation — different worlds, same job: make it usable, make it work, write it down.</p>
+          <p class="work-intro" data-reveal style="--d:.15s">Campus operations, AI interview prep, delivery ETAs and a GPU-native physics simulation — different worlds, same job: make it usable, make it work, write it down. Each card has a working miniature inside. Go on, break it.</p>
         </div>
 
         <div class="work-stack">
@@ -326,24 +401,38 @@
                   <a class="btn btn-line" href="https://github.com/Harshaghera111/Passmate" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg> Source</a>
                 </div>
               </div>
-              <div class="project-art" aria-hidden="true">
-                <div class="art-pass">
-                  <div class="art-pass-head"><span>Gate Pass</span><span>#PM-042</span></div>
-                  <div class="art-pass-body">
-                    <div class="art-qr">
-                      <span class="qr-grid"></span>
+              <div class="project-art">
+                <div class="demo demo-pass" id="demo-passmate">
+                  <div class="demo-head">
+                    <span class="demo-tag"><i></i> Playable · Warden’s desk</span>
+                    <span class="demo-count" data-pass-count>Request 1 / 3</span>
+                  </div>
+                  <div class="pass-ticket" data-pass-ticket>
+                    <div class="pass-ticket-top"><span data-pass-id>#PM-042</span><span data-pass-out>Out · 5:10 PM</span></div>
+                    <div class="pass-ticket-main">
+                      <div class="pass-ticket-qr" aria-hidden="true"><span class="qr-grid"></span></div>
+                      <div class="pass-ticket-info">
+                        <strong data-pass-name>Aarav Sharma</strong>
+                        <span data-pass-route>Hostel → Home · Gate 2</span>
+                        <span data-pass-reason>Sister’s birthday</span>
+                        <span class="pass-return" data-pass-return>Return by 8:30 PM · on time</span>
+                      </div>
                     </div>
-                    <div class="art-pass-lines">
-                      <strong>OUT-PASS</strong>
-                      <i>Hostel → Home</i>
-                      <i>Warden: Approved</i>
-                      <i>Parent: Approved</i>
+                    <div class="pass-mark" data-pass-mark aria-hidden="true">APPROVED</div>
+                    <div class="pass-log" data-pass-log aria-live="polite">
+                      <span>› Awaiting warden action…</span>
                     </div>
                   </div>
-                  <div class="art-stamp">APPROVED</div>
-                  <div class="art-pass-foot"><span>Valid till 9:00 PM</span><span>● IN CAMPUS</span></div>
+                  <div class="demo-actions" data-pass-actions>
+                    <button class="demo-btn demo-btn--ink" type="button" data-pass-action="approve">Approve &amp; issue QR</button>
+                    <button class="demo-btn" type="button" data-pass-action="reject">Send back</button>
+                  </div>
+                  <div class="demo-done" data-pass-done hidden>
+                    <p><strong>Desk cleared.</strong> <span data-pass-summary></span></p>
+                    <button class="demo-btn demo-btn--ink" type="button" data-pass-reset>Run the desk again ↻</button>
+                  </div>
+                  <p class="demo-foot">Demo logic runs in your browser. Real Passmate: Node + SQLite, JWT/OTP, 5 roles and an audit trail.</p>
                 </div>
-                <span class="art-sticker">5 user roles, one flow</span>
               </div>
             </div>
           </article>
@@ -367,16 +456,39 @@
                   <a class="btn btn-line" href="https://github.com/Harshaghera111/PrepFlow-AI" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg> Source</a>
                 </div>
               </div>
-              <div class="project-art" aria-hidden="true">
-                <div class="art-app">
-                  <div class="art-app-bar"><span></span><span></span><span></span><em>prepflow.ai</em></div>
-                  <div class="art-chat">
-                    <div class="art-bubble art-bubble--q"><small>Today · Arrays · Medium</small>Find the longest subarray with sum ≤ K.</div>
-                    <div class="art-bubble art-bubble--a"><small>Groq · LLaMA 3.1</small><span class="art-typing"><i></i><i></i><i></i></span>Evaluating your approach…</div>
+              <div class="project-art">
+                <div class="demo demo-viva" id="demo-viva">
+                  <div class="viva-bar">
+                    <span class="viva-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="viva-title">prepflow.ai · mock viva</span>
+                    <span class="viva-streak" data-viva-count>0 graded</span>
                   </div>
-                  <div class="art-app-foot"><span class="art-streak">🔥 12-day streak</span><span class="art-meter"><i></i></span></div>
+                  <div class="viva-tracks" role="group" aria-label="Choose a topic">
+                    <button class="viva-chip is-active" type="button" data-viva-track="dsa" aria-pressed="true">DSA</button>
+                    <button class="viva-chip" type="button" data-viva-track="dbms" aria-pressed="false">DBMS</button>
+                    <button class="viva-chip" type="button" data-viva-track="react" aria-pressed="false">React</button>
+                  </div>
+                  <div class="viva-q">
+                    <small data-viva-meta>Arrays · Medium</small>
+                    <p data-viva-question>Given an array of positive integers and a number K, how would you find the length of the longest subarray whose sum is ≤ K? Talk through the approach.</p>
+                  </div>
+                  <label class="viva-label" for="viva-answer">Your answer <span>a rough 2–3 sentences is plenty</span></label>
+                  <textarea id="viva-answer" class="viva-input" rows="2" maxlength="600" placeholder="Type your approach here…" spellcheck="false"></textarea>
+                  <div class="viva-actions">
+                    <button class="demo-btn demo-btn--acid" type="button" data-viva-eval>Evaluate answer</button>
+                    <button class="demo-btn" type="button" data-viva-next>Next question ↻</button>
+                  </div>
+                  <div class="viva-result" data-viva-result hidden aria-live="polite">
+                    <div class="viva-score"><strong data-viva-score>0</strong><span>/100</span><em data-viva-verdict></em></div>
+                    <div class="viva-bars">
+                      <div class="viva-bar-row"><span>Keywords</span><i><b data-viva-bar="k"></b></i></div>
+                      <div class="viva-bar-row"><span>Structure</span><i><b data-viva-bar="s"></b></i></div>
+                      <div class="viva-bar-row"><span>Clarity</span><i><b data-viva-bar="c"></b></i></div>
+                    </div>
+                    <p class="viva-feedback" data-viva-feedback></p>
+                  </div>
+                  <p class="demo-foot">Demo grading runs locally. Real PrepFlow: Gemini writes questions, Groq (LLaMA 3.1) grades answers.</p>
                 </div>
-                <span class="art-sticker">Gemini generates · Groq grades</span>
               </div>
             </div>
           </article>
@@ -400,20 +512,49 @@
                   <a class="btn btn-line" href="https://github.com/Harshaghera111/DeliverIQ" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg> Source</a>
                 </div>
               </div>
-              <div class="project-art" aria-hidden="true">
-                <div class="art-map">
-                  <svg viewBox="0 0 320 230" class="art-map-svg" fill="none">
-                    <path d="M20 180c40-70 70-20 110-70s60-10 100-60 50-20 70-30" stroke="currentColor" stroke-width="2.5" stroke-dasharray="3 8" stroke-linecap="round"/>
-                    <path d="M20 60h280M20 120h280M20 180h280M90 20v190M180 20v190M260 20v190" stroke="currentColor" stroke-width="1" opacity=".25"/>
-                    <circle cx="20" cy="180" r="8" fill="currentColor"/>
-                    <circle cx="300" cy="20" r="10" fill="currentColor"/>
-                    <circle cx="300" cy="20" r="18" stroke="currentColor" stroke-width="1.5" opacity=".4"/>
-                  </svg>
-                  <div class="art-gauge"><span class="art-gauge-num">3.15</span><span class="art-gauge-unit">min MAE</span></div>
-                  <div class="art-r2">R² 0.823</div>
-                  <div class="art-records">41,944 records</div>
+              <div class="project-art">
+                <div class="demo demo-eta" id="demo-eta">
+                  <div class="demo-head">
+                    <span class="demo-tag"><i></i> Playable · ETA lab</span>
+                    <span class="demo-count">Random Forest · MAE 3.15 min</span>
+                  </div>
+                  <div class="eta-map">
+                    <svg viewBox="0 0 340 190" class="eta-map-svg" fill="none" aria-hidden="true">
+                      <path d="M0 48h340M0 96h340M0 144h340M68 0v190M136 0v190M204 0v190M272 0v190" stroke="currentColor" stroke-width="1" opacity=".16"/>
+                      <path d="M24 150c46 6 52-32 74-64 20-28 60-30 82-8 26 26 38 36 68 24 26-10 34-36 58-62" stroke="currentColor" stroke-width="10" opacity=".08" stroke-linecap="round"/>
+                      <path id="eta-route" d="M24 150c46 6 52-32 74-64 20-28 60-30 82-8 26 26 38 36 68 24 26-10 34-36 58-62" stroke="currentColor" stroke-width="2.5" stroke-dasharray="5 7" stroke-linecap="round"/>
+                      <circle cx="24" cy="150" r="7" fill="currentColor"/>
+                      <circle cx="306" cy="40" r="9" fill="currentColor"/>
+                      <circle cx="306" cy="40" r="17" stroke="currentColor" stroke-width="1.5" opacity=".35"/>
+                    </svg>
+                    <span class="eta-place eta-place--start">Kitchen</span>
+                    <span class="eta-place eta-place--end">You</span>
+                    <div class="eta-scooter" data-eta-scooter aria-hidden="true">
+                      <svg viewBox="0 0 24 24" fill="none"><circle cx="5.5" cy="17.5" r="3" stroke="currentColor" stroke-width="1.8"/><circle cx="18.5" cy="17.5" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 17.5h7l-2-9h-3M14 11l3-6h2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </div>
+                    <div class="eta-readout" data-eta-readout>
+                      <strong data-eta-value>30</strong><span>min ETA</span><em data-eta-delta>10 min inside the 40-min promise</em>
+                    </div>
+                  </div>
+                  <div class="eta-controls">
+                    <div class="eta-sliders">
+                      <label class="eta-slider" for="eta-distance"><span>Distance <output data-eta-distance-out>6 km</output></span><input type="range" id="eta-distance" min="2" max="15" step="1" value="6"></label>
+                      <label class="eta-slider" for="eta-prep"><span>Kitchen prep <output data-eta-prep-out>12 min</output></span><input type="range" id="eta-prep" min="5" max="25" step="1" value="12"></label>
+                    </div>
+                    <div class="eta-toggles">
+                      <div class="eta-toggle" role="group" aria-label="Traffic level"><span>Traffic</span>
+                        <button type="button" class="is-active" data-eta-traffic="1" aria-pressed="true">Light</button>
+                        <button type="button" data-eta-traffic="1.25" aria-pressed="false">Medium</button>
+                        <button type="button" data-eta-traffic="1.55" aria-pressed="false">Heavy</button>
+                      </div>
+                      <div class="eta-toggle" role="group" aria-label="Weather"><span>Weather</span>
+                        <button type="button" class="is-active" data-eta-rain="0" aria-pressed="true">Clear</button>
+                        <button type="button" data-eta-rain="1" aria-pressed="false">Rain</button>
+                      </div>
+                    </div>
+                  </div>
+                  <p class="demo-foot">A toy estimate for play. The real DeliverIQ model trained on 41,944 orders: MAE 3.15 min, R² 0.823.</p>
                 </div>
-                <span class="art-sticker">Random Forest → ETA</span>
               </div>
             </div>
           </article>
@@ -437,14 +578,37 @@
                   <span class="btn btn-line btn-static">Paper — in progress</span>
                 </div>
               </div>
-              <div class="project-art" aria-hidden="true">
-                <div class="art-sim">
-                  <canvas id="nbody-canvas" aria-hidden="true"></canvas>
-                  <div class="art-sim-hud art-sim-hud--tl"><span>N = 10,000</span><span>Δt = 100 steps</span></div>
-                  <div class="art-sim-hud art-sim-hud--br"><span class="hud-gpu">GPU 0.177 s</span><span class="hud-cpu">CPU 140.38 s</span></div>
-                  <div class="art-speed">793×</div>
+              <div class="project-art">
+                <div class="demo demo-race" id="demo-cuda">
+                  <div class="race-stage">
+                    <canvas id="nbody-canvas" aria-hidden="true"></canvas>
+                    <div class="art-sim-hud art-sim-hud--tl"><span>N = 10,000</span><span>Δt = 100 steps</span></div>
+                    <div class="art-speed" data-race-speed>793×</div>
+                  </div>
+                  <div class="race-panel">
+                    <div class="race-head">
+                      <span class="demo-tag demo-tag--light"><i></i> Playable · CPU vs GPU</span>
+                      <span class="race-status" data-race-status role="status" aria-live="polite">Ready when you are</span>
+                    </div>
+                    <div class="race-track">
+                      <div class="race-row">
+                        <span class="race-label">GPU <small>RTX 5050</small></span>
+                        <div class="race-bar"><i data-race-bar="gpu"></i></div>
+                        <output data-race-time="gpu">—</output>
+                      </div>
+                      <div class="race-row">
+                        <span class="race-label">CPU <small>1 thread</small></span>
+                        <div class="race-bar"><i data-race-bar="cpu"></i></div>
+                        <output data-race-time="cpu">—</output>
+                      </div>
+                    </div>
+                    <div class="race-actions">
+                      <button class="demo-btn demo-btn--acid" type="button" data-race-run>Run the race ▶</button>
+                      <span class="race-result" data-race-result>Same 10,000 bodies. 100 steps. One GPU.</span>
+                    </div>
+                    <p class="demo-foot demo-foot--light">Kernel time only (host–device transfer excluded). Max position error vs CPU: 5.7×10⁻⁶.</p>
+                  </div>
                 </div>
-                <span class="art-sticker">direct O(N²) gravity</span>
               </div>
             </div>
           </article>
@@ -467,11 +631,18 @@
       <div class="container">
         <div class="section-head">
           <span class="section-label" data-reveal><i>03</i> Toolkit</span>
-          <span class="section-note" data-reveal style="--d:.1s">Tools I reach for when it’s time to build</span>
+          <span class="section-note" data-reveal style="--d:.1s">Tools I reach for — receipts attached</span>
         </div>
         <div class="toolkit-head">
           <h2 class="section-title" id="toolkit-title" data-reveal>The utility <em>belt.</em></h2>
-          <p class="toolkit-intro" data-reveal style="--d:.15s">Strong Java and DSA fundamentals, with a full-stack kit built across real projects — and an appetite for whatever the problem needs next.</p>
+          <div class="toolkit-side" data-reveal style="--d:.15s">
+            <p class="toolkit-intro">Strong Java and DSA fundamentals, with a full-stack kit built across real projects — and an appetite for whatever the problem needs next.</p>
+            <button class="receipts-toggle" id="receipts-toggle" type="button" aria-pressed="false">
+              <span class="rt-dot" aria-hidden="true"></span>
+              <span class="rt-label" data-receipts-label>Show receipts</span>
+              <span class="rt-state" data-receipts-state>Off</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -533,36 +704,90 @@
             <h3>Languages</h3>
             <p class="bento-main">Java · Python · C · SQL · JavaScript · TypeScript</p>
             <p class="bento-sub">Strong Java + DSA fundamentals; comfortable switching languages when the job calls for it.</p>
+            <div class="bento-receipt">
+              <span class="receipt-label">Receipts · where I’ve used them</span>
+              <ul>
+                <li><b>Java</b><span>DSA + OOP base · 100+ LeetCode problems</span></li>
+                <li><b>Python</b><span>DeliverIQ model pipeline · CUDA reference simulation</span></li>
+                <li><b>C / CUDA</b><span>Direct O(N²) N-body kernels</span></li>
+                <li><b>SQL</b><span>Passmate (SQLite) · DeliverIQ (PostgreSQL)</span></li>
+                <li><b>TypeScript</b><span>Passmate frontend, built with React</span></li>
+              </ul>
+            </div>
           </article>
           <article class="bento-card" data-reveal data-tilt style="--d:.06s">
             <div class="bento-top"><span class="bento-code">A—02</span><span class="bento-dot bento-dot--blue"></span></div>
             <h3>Backend</h3>
             <p class="bento-main">Node.js · Express.js · REST APIs · JWT / OTP auth · Role-based access control</p>
             <p class="bento-sub">Plus basic exposure to FastAPI.</p>
+            <div class="bento-receipt">
+              <span class="receipt-label">Receipts · where I’ve used them</span>
+              <ul>
+                <li><b>Node + Express</b><span>Passmate REST API — passes, approvals, logs</span></li>
+                <li><b>JWT / OTP + RBAC</b><span>Five roles, one approval flow (Passmate)</span></li>
+                <li><b>FastAPI</b><span>DeliverIQ inference service</span></li>
+                <li><b>Quota fallbacks</b><span>PrepFlow — LLM calls that keep working</span></li>
+              </ul>
+            </div>
           </article>
           <article class="bento-card" data-reveal data-tilt style="--d:.12s">
             <div class="bento-top"><span class="bento-code">A—03</span><span class="bento-dot bento-dot--blue"></span></div>
             <h3>Frontend</h3>
             <p class="bento-main">React.js · HTML5 · CSS3</p>
             <p class="bento-sub">Interfaces that explain themselves — including this site, hand-built without a framework.</p>
+            <div class="bento-receipt">
+              <span class="receipt-label">Receipts · where I’ve used them</span>
+              <ul>
+                <li><b>React + TypeScript</b><span>Passmate — student, parent, warden, guard &amp; admin views</span></li>
+                <li><b>HTML / CSS / JS</b><span>This portfolio — no framework, no template</span></li>
+                <li><b>Interface craft</b><span>PrepFlow chat, DeliverIQ dashboard, and the demos on this page</span></li>
+              </ul>
+            </div>
           </article>
           <article class="bento-card bento-card--wide" data-reveal data-tilt style="--d:.06s">
             <div class="bento-top"><span class="bento-code">A—04</span><span class="bento-dot bento-dot--orange"></span></div>
             <h3>Data</h3>
             <p class="bento-main">SQL · SQLite · Firebase Firestore</p>
             <p class="bento-sub">Basic exposure to PostgreSQL, used in DeliverIQ.</p>
+            <div class="bento-receipt">
+              <span class="receipt-label">Receipts · where I’ve used them</span>
+              <ul>
+                <li><b>SQLite</b><span>Passmate — users, passes, approvals, audit logs</span></li>
+                <li><b>PostgreSQL</b><span>DeliverIQ — 41,944 delivery records for training</span></li>
+                <li><b>Firebase</b><span>PrepFlow — auth and saved practice history</span></li>
+                <li><b>SQL</b><span>Joins, filters and aggregates across all four projects</span></li>
+              </ul>
+            </div>
           </article>
           <article class="bento-card bento-card--wide" data-reveal data-tilt style="--d:.12s">
             <div class="bento-top"><span class="bento-code">A—05</span><span class="bento-dot bento-dot--orange"></span></div>
             <h3>AI / ML &amp; GPU</h3>
             <p class="bento-main">Gemini API · Groq (LLaMA 3.1) · Scikit-learn · Pandas · CUDA C/C++ · NVIDIA Nsight Systems / Compute</p>
             <p class="bento-sub">From wiring LLM calls with quota fallbacks to writing kernels and profiling them on an RTX 5050.</p>
+            <div class="bento-receipt">
+              <span class="receipt-label">Receipts · where I’ve used them</span>
+              <ul>
+                <li><b>Gemini API</b><span>PrepFlow — generates role-specific interview questions</span></li>
+                <li><b>Groq · LLaMA 3.1</b><span>PrepFlow — grades and critiques answers</span></li>
+                <li><b>Scikit-learn · Pandas</b><span>DeliverIQ Random Forest — MAE 3.15 min, R² 0.823</span></li>
+                <li><b>CUDA · Nsight</b><span>N-Body — 0.177 s vs 140.38 s CPU (≈793×), error 5.7×10⁻⁶</span></li>
+              </ul>
+            </div>
           </article>
           <article class="bento-card" data-reveal data-tilt style="--d:.18s">
             <div class="bento-top"><span class="bento-code">A—06</span><span class="bento-dot bento-dot--blue"></span></div>
             <h3>Tools &amp; platforms</h3>
             <p class="bento-main">Git · GitHub · VS Code · Vercel</p>
             <p class="bento-sub">Basic exposure: Docker, Google Cloud Run, Railway, AWS (coursework) — and AWS Academy Cloud Foundations completed.</p>
+            <div class="bento-receipt">
+              <span class="receipt-label">Receipts · where I’ve used them</span>
+              <ul>
+                <li><b>Git · GitHub</b><span>Passmate, PrepFlow AI, DeliverIQ + more public repos</span></li>
+                <li><b>Vercel</b><span>Live deployments for Passmate, PrepFlow AI and DeliverIQ</span></li>
+                <li><b>AWS Academy</b><span>Cloud Foundations — course completed</span></li>
+                <li><b>Exploring</b><span>Docker, Google Cloud Run, Railway (coursework / basic exposure)</span></li>
+              </ul>
+            </div>
           </article>
         </div>
         <p class="bento-foot" data-reveal><span>Core CS</span> Data Structures &amp; Algorithms · OOP · DBMS · Operating Systems</p>
@@ -675,6 +900,82 @@
           <a class="btn btn-outline-ink" href="assets/Harsh_Aghera_Resume.pdf" target="_blank" rel="noopener">Résumé <svg class="icon"><use href="#i-arrow-ur"/></svg></a>
         </div>
 
+        <!-- interactive: brief builder -->
+        <div class="brief" id="brief-builder" data-reveal>
+          <div class="brief-head">
+            <div>
+              <span class="translator-kicker translator-kicker--ink"><i></i> Interactive · Brief builder</span>
+              <h3 class="brief-title">Skip the blank page. <em>Draft the brief.</em></h3>
+            </div>
+            <p class="brief-note"><strong>Nothing is sent from this page.</strong> It drafts a short email you can open in your own mail app or copy.</p>
+          </div>
+
+          <div class="brief-grid">
+            <div class="brief-form">
+              <fieldset class="brief-field">
+                <legend>What’s this about?</legend>
+                <div class="brief-chips" role="group" aria-label="Reason for getting in touch">
+                  <button class="brief-chip is-active" type="button" data-brief-intent="internship" aria-pressed="true">Internship / role</button>
+                  <button class="brief-chip" type="button" data-brief-intent="project" aria-pressed="false">Project / freelance</button>
+                  <button class="brief-chip" type="button" data-brief-intent="hello" aria-pressed="false">Just saying hi</button>
+                </div>
+              </fieldset>
+
+              <div class="brief-row">
+                <label class="brief-control" for="brief-area">
+                  <span>Problem area</span>
+                  <select id="brief-area">
+                    <option value="campus">Campus ops / internal tools</option>
+                    <option value="ai">AI / LLM applications</option>
+                    <option value="data">Data / predictions / ML</option>
+                    <option value="gpu">GPU / performance</option>
+                    <option value="fullstack">Full-stack product build</option>
+                    <option value="open">Not sure yet — still exploring</option>
+                  </select>
+                </label>
+                <label class="brief-control" for="brief-timeline">
+                  <span>Timeline</span>
+                  <select id="brief-timeline">
+                    <option value="now">Could start soon</option>
+                    <option value="quarter">Next 1–3 months</option>
+                    <option value="explore">Just exploring for now</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="brief-row">
+                <label class="brief-control" for="brief-name">
+                  <span>Your name <em>optional</em></span>
+                  <input id="brief-name" type="text" maxlength="60" autocomplete="name" placeholder="e.g. Ananya from Acme">
+                </label>
+                <label class="brief-control" for="brief-context">
+                  <span>One line of context <em>optional</em></span>
+                  <input id="brief-context" type="text" maxlength="110" placeholder="Team, role, or what you’re building">
+                </label>
+              </div>
+            </div>
+
+            <div class="brief-preview">
+              <div class="brief-paper">
+                <div class="brief-paper-head"><span>Draft email</span><span>To: agheraharsh2@gmail.com</span></div>
+                <div class="brief-paper-row">
+                  <span class="brief-paper-label">Subject</span>
+                  <p class="brief-subject" data-brief-subject></p>
+                </div>
+                <div class="brief-paper-row">
+                  <span class="brief-paper-label">Body</span>
+                  <pre class="brief-body" data-brief-body></pre>
+                </div>
+                <span class="brief-paper-stamp" aria-hidden="true">DRAFT</span>
+              </div>
+              <div class="brief-actions">
+                <a class="btn btn-ink" data-brief-mail href="mailto:agheraharsh2@gmail.com"><svg class="icon"><use href="#i-mail"/></svg> Open in mail</a>
+                <button class="copy-btn" type="button" data-brief-copy><svg class="icon"><use href="#i-copy"/></svg><span>Copy brief</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="contact-meta">
           <div class="contact-meta-item" data-reveal><span class="cm-label">Base</span><span class="cm-value">Bengaluru, India</span></div>
           <div class="contact-meta-item" data-reveal style="--d:.08s"><span class="cm-label">Local time</span><span class="cm-value"><time id="ist-time">--:--</time> IST</span></div>
@@ -693,6 +994,10 @@
         <div class="footer-brand">
           <span class="footer-name">Harsh <em>Aghera</em></span>
           <span class="footer-tagline">Aspiring Forward-Deployed Engineer · Bengaluru, IN</span>
+          <button class="console-hint" type="button" data-console-open aria-label="Open the Field Console command menu">
+            <span>Field Console</span>
+            <kbd>/</kbd><span class="console-hint-or">or</span><kbd>Ctrl</kbd><kbd>K</kbd>
+          </button>
         </div>
         <div class="footer-nav">
           <div class="footer-col">
@@ -720,6 +1025,102 @@
       </div>
     </div>
   </footer>
+
+  <!-- ============ FIELD PASSPORT (persistent stamp tracker) ============ -->
+  <div class="passport" id="field-passport" data-passport>
+    <div class="passport-panel" id="passport-panel" hidden>
+      <div class="passport-panel-head">
+        <div>
+          <span>Field Pass · No. 001</span>
+          <strong>Stamps collected</strong>
+        </div>
+        <button class="passport-close" type="button" data-passport-close aria-label="Close field stamps">×</button>
+      </div>
+      <p class="passport-lede">This pass flips. Explore the four corners of the site to fill it — each stamp unlocks a short field note.</p>
+      <ul class="passport-list">
+        <li><a href="#about" data-stamp-row="listen"><span class="ps-seal">01</span><span class="ps-text"><b>Listen</b><small>Field Notes · About</small></span><i data-stamp-status>Not yet</i></a></li>
+        <li><a href="#work" data-stamp-row="build"><span class="ps-seal">02</span><span class="ps-text"><b>Build</b><small>Work · four projects</small></span><i data-stamp-status>Not yet</i></a></li>
+        <li><a href="#journey" data-stamp-row="prove"><span class="ps-seal">03</span><span class="ps-text"><b>Prove</b><small>Field Log · Journey</small></span><i data-stamp-status>Not yet</i></a></li>
+        <li><a href="#contact" data-stamp-row="ship"><span class="ps-seal">04</span><span class="ps-text"><b>Ship</b><small>Open Channel · Contact</small></span><i data-stamp-status>Not yet</i></a></li>
+      </ul>
+      <button class="passport-note-btn" type="button" data-note-open disabled>
+        <span><b>Field Note #001</b><small data-note-state>Unlock at 4/4 stamps</small></span>
+        <svg class="icon"><use href="#i-arrow-ur"/></svg>
+      </button>
+    </div>
+    <button class="passport-pill" type="button" data-passport-toggle aria-expanded="false" aria-controls="passport-panel" aria-label="Open field pass stamps">
+      <span class="passport-mark" aria-hidden="true">✦</span>
+      <span class="passport-pill-text">Field Pass</span>
+      <span class="passport-count" data-passport-count>0/4</span>
+    </button>
+  </div>
+
+  <!-- ============ FIELD NOTE DIALOG ============ -->
+  <dialog class="note-dialog" id="field-note-dialog" aria-labelledby="field-note-title">
+    <div class="note-sheet">
+      <div class="note-top"><span>Field Note · #001</span><span>≈ 2 min read</span></div>
+      <button class="dialog-x note-x" type="button" data-note-close aria-label="Close field note">×</button>
+      <p class="note-kicker">On being useful before being impressive</p>
+      <h2 id="field-note-title">The ticket is <em>rarely</em> the problem.</h2>
+      <div class="note-body">
+        <p>Most of what I’ve learned so far came from sitting with the ticket instead of jumping to the fix.</p>
+        <p>A warden doesn’t need “a gate-pass app”. They need to know, at 9:05 PM, whether a student is actually back in the hostel — and who said it was okay. A student preparing for interviews doesn’t need “more questions”. They need one question that reacts to the answer they just gave. A delivery ETA isn’t a number to display; it’s a promise someone is waiting on.</p>
+        <p>So I’ve stopped treating the brief as the assignment. The brief is the first clue. The real work is listening until the messy part shows itself, then building the smallest complete loop that makes it disappear — and staying long enough to see it used.</p>
+        <p>I’m early. I don’t have a decade of war stories. What I do have is range across the stack, a habit of shipping, and genuine curiosity about the person on the other side of the screen. I’d like to spend my internship years becoming the engineer teams call when the problem is ambiguous and the deadline is real.</p>
+        <p>If that sounds like someone you’d want around, there’s a brief builder in the contact section. It takes about a minute.</p>
+      </div>
+      <div class="note-sign"><span>— Harsh</span><small>Bengaluru, India · 2026</small></div>
+      <div class="note-actions">
+        <button class="btn btn-ink" type="button" data-note-brief>Send a brief <svg class="icon"><use href="#i-arrow-ur"/></svg></button>
+        <button class="note-later" type="button" data-note-close>Back to the field</button>
+      </div>
+      <span class="note-seal" aria-hidden="true"><b>4/4</b>FIELD<br>READY</span>
+    </div>
+  </dialog>
+
+  <!-- ============ FIELD CONSOLE (command palette) ============ -->
+  <dialog class="console-dialog" id="field-console" aria-labelledby="console-title">
+    <div class="console-box">
+      <div class="console-head">
+        <span class="console-kicker"><i></i> Field Console</span>
+        <button class="console-close" type="button" data-console-close aria-label="Close Field Console"><kbd>Esc</kbd></button>
+      </div>
+      <h2 id="console-title" class="sr-only">Field Console — jump to a section or run an action</h2>
+      <label class="console-search" for="console-input">
+        <svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>
+        <input id="console-input" type="text" placeholder="Jump to a section, try a demo, copy email…" autocomplete="off" autocapitalize="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="console-list" aria-autocomplete="list">
+        <kbd>/</kbd>
+      </label>
+      <ul class="console-list" id="console-list" role="listbox" aria-label="Console actions">
+        <li class="console-group" role="presentation">Explore</li>
+        <li role="presentation"><a class="console-item" id="console-opt-1" role="option" aria-selected="true" href="#about" data-console-item data-console-type="scroll" data-console-keywords="about listen mission field notes translator"><span class="ci-title">About <small>Field Notes · the translator desk</small></span><span class="ci-kind">Jump</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-2" role="option" aria-selected="false" href="#work" data-console-item data-console-type="scroll" data-console-keywords="work projects passmate prepflow deliveriq cuda shipped"><span class="ci-title">Work <small>Four shipped projects with demos</small></span><span class="ci-kind">Jump</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-3" role="option" aria-selected="false" href="#toolkit" data-console-item data-console-type="scroll" data-console-keywords="toolkit skills stack tools receipts belt"><span class="ci-title">Toolkit <small>Utility belt · show receipts</small></span><span class="ci-kind">Jump</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-4" role="option" aria-selected="false" href="#journey" data-console-item data-console-type="scroll" data-console-keywords="journey experience education timeline wins achievements leetcode aws hackathon"><span class="ci-title">Journey <small>Field log · education &amp; wins</small></span><span class="ci-kind">Jump</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-5" role="option" aria-selected="false" href="#contact" data-console-item data-console-type="scroll" data-console-keywords="contact open channel email hello links"><span class="ci-title">Contact <small>Open channel</small></span><span class="ci-kind">Jump</span></a></li>
+        <li class="console-group" role="presentation">Try a demo</li>
+        <li role="presentation"><a class="console-item" id="console-opt-6" role="option" aria-selected="false" href="#demo-passmate" data-console-item data-console-type="demo" data-console-keywords="passmate warden demo gate pass approve reject qr"><span class="ci-title">Warden’s desk <small>Approve or send back gate passes</small></span><span class="ci-kind">Play</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-7" role="option" aria-selected="false" href="#demo-viva" data-console-item data-console-type="demo" data-console-keywords="prepflow viva demo interview practice question answer"><span class="ci-title">Mock viva <small>Answer a question, get a local rubric</small></span><span class="ci-kind">Play</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-8" role="option" aria-selected="false" href="#demo-eta" data-console-item data-console-type="demo" data-console-keywords="deliveriq eta demo delivery scooter traffic rain estimate"><span class="ci-title">ETA lab <small>Move sliders, watch the scooter &amp; ETA</small></span><span class="ci-kind">Play</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-9" role="option" aria-selected="false" href="#demo-cuda" data-console-item data-console-type="demo" data-console-keywords="cuda nbody n-body gpu race demo benchmark particles"><span class="ci-title">Race the GPU <small>CPU vs GPU on 10,000 bodies</small></span><span class="ci-kind">Play</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-10" role="option" aria-selected="false" href="#brief-builder" data-console-item data-console-type="brief" data-console-keywords="hire ship brief builder email draft contact message"><span class="ci-title">Draft a brief <small>Build a short email without a blank page</small></span><span class="ci-kind">Write</span></a></li>
+        <li class="console-group" role="presentation">Actions</li>
+        <li role="presentation"><button class="console-item" id="console-opt-11" type="button" role="option" aria-selected="false" data-console-item data-console-type="copy" data-console-keywords="copy email gmail address clipboard"><span class="ci-title">Copy email <small>agheraharsh2@gmail.com</small></span><span class="ci-kind">Copy</span></button></li>
+        <li role="presentation"><a class="console-item" id="console-opt-12" role="option" aria-selected="false" href="assets/Harsh_Aghera_Resume.pdf" download="Harsh_Aghera_Resume.pdf" data-console-item data-console-type="resume" data-console-keywords="resume résumé cv pdf download"><span class="ci-title">Download résumé <small>One-page PDF</small></span><span class="ci-kind">Save</span></a></li>
+        <li role="presentation"><button class="console-item" id="console-opt-13" type="button" role="option" aria-selected="false" data-console-item data-console-type="passport" data-console-keywords="passport stamps field pass progress collect"><span class="ci-title">Open stamp card <small>Field Pass · <span data-console-stamp-count>0/4</span> collected</small></span><span class="ci-kind">Open</span></button></li>
+        <li role="presentation" hidden data-console-note-row><button class="console-item" id="console-opt-14" type="button" role="option" aria-selected="false" data-console-item data-console-type="note" data-console-keywords="field note 001 read unlocked"><span class="ci-title">Read Field Note #001 <small>“The ticket is rarely the problem”</small></span><span class="ci-kind">Read</span></button></li>
+        <li role="presentation"><a class="console-item" id="console-opt-15" role="option" aria-selected="false" href="https://github.com/Harshaghera111" target="_blank" rel="noopener" data-console-item data-console-type="external" data-console-keywords="github code repositories repos"><span class="ci-title">GitHub <small>Harshaghera111 · all repositories</small></span><span class="ci-kind">Open ↗</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-16" role="option" aria-selected="false" href="https://www.linkedin.com/in/harshaghera" target="_blank" rel="noopener" data-console-item data-console-type="external" data-console-keywords="linkedin profile connect"><span class="ci-title">LinkedIn <small>linkedin.com/in/harshaghera</small></span><span class="ci-kind">Open ↗</span></a></li>
+      </ul>
+      <p class="console-empty" data-console-empty hidden>No match. Try “demo”, “email”, “stamp” or “résumé”.</p>
+      <div class="console-foot">
+        <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+        <span><kbd>↵</kbd> open</span>
+        <span><kbd>Esc</kbd> close</span>
+        <span class="console-foot-tip">Tip: press <kbd>/</kbd> anywhere</span>
+      </div>
+    </div>
+  </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>

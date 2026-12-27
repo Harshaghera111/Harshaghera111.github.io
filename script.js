@@ -444,7 +444,7 @@
         });
       }
 
-      const sim = { running: false, raf: null, t: 0, w: 0, h: 0 };
+      const sim = { running: false, raf: null, t: 0, w: 0, h: 0, boost: 0 };
       let resizeRaf = null;
 
       function resizeCanvas() {
@@ -512,7 +512,9 @@
           sim.raf = null;
           return;
         }
-        sim.t += 1;
+        sim.t += 1 + sim.boost;
+        if (sim.boost > 0) sim.boost *= 0.94;
+        if (sim.boost < 0.05) sim.boost = 0;
         drawSim(true);
         sim.raf = requestAnimationFrame(simLoop);
       }
@@ -530,6 +532,12 @@
       function stopSim() {
         sim.running = false;
       }
+
+      // the "Race the GPU" demo nudges the simulation into a brief burst of speed
+      window.addEventListener('fieldkit:gpu-race', () => {
+        sim.boost = 11;
+        if (isReduced()) drawSim(false);
+      });
 
       resizeCanvas();
       const ro = new ResizeObserver(() => {
@@ -670,4 +678,7 @@
   window.setInterval(updateClock, 30000);
 
   $$('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
+
+  // shared with js/fieldkit.js and js/fieldkit-b.js
+  window.HarshUI = { toast: showToast, copyText: copyToClipboard, isReduced };
 })();
