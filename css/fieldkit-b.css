@@ -18,6 +18,27 @@
 
 html.modal-open { overflow: hidden; }
 
+/* The custom cursor sits in the page stacking context, so an open <dialog> (top
+   layer) paints over it while `cursor: none` hides the native pointer. Inside
+   dialogs and on the backdrop, hide the custom dot/ring and let the native
+   cursor show again so hover is always visible. */
+html.modal-open.has-cursor,
+html.modal-open.has-cursor * { cursor: auto !important; }
+html.modal-open.has-cursor .cursor-dot,
+html.modal-open.has-cursor .cursor-ring { display: none !important; }
+html.modal-open.has-cursor a,
+html.modal-open.has-cursor button,
+html.modal-open.has-cursor summary,
+html.modal-open.has-cursor select,
+html.modal-open.has-cursor [role="button"],
+html.modal-open.has-cursor input[type="range"],
+html.modal-open.has-cursor input[type="checkbox"] { cursor: pointer !important; }
+html.modal-open.has-cursor input[type="text"],
+html.modal-open.has-cursor input:not([type]),
+html.modal-open.has-cursor textarea { cursor: text !important; }
+html.modal-open.has-cursor :disabled,
+html.modal-open.has-cursor [aria-disabled="true"] { cursor: not-allowed !important; }
+
 dialog {
   color: var(--ink);
   border: 1.5px solid var(--ink);
