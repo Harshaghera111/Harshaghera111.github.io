@@ -690,6 +690,22 @@
                       <span class="race-result" data-race-result>Same 10,000 bodies. 100 steps. One GPU.</span>
                     </div>
                     <p class="demo-foot demo-foot--light">Kernel time only (host–device transfer excluded). Max position error vs CPU: 5.7×10⁻⁶.</p>
+                    <div class="bench" data-bench>
+                      <div class="bench-head">
+                        <span class="bench-title">Run it yourself</span>
+                        <span class="bench-sub">N = 1,000 · 40 steps · JS in a Web Worker</span>
+                      </div>
+                      <div class="bench-actions">
+                        <button class="bench-run" type="button" data-bench-run><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg><span data-bench-label>Run N-body on your device</span></button>
+                        <span class="bench-status" data-bench-status role="status" aria-live="polite">Not run yet</span>
+                      </div>
+                      <div class="bench-out" data-bench-out hidden>
+                        <div class="bench-stat"><small>Your run</small><strong data-bench-time>—</strong></div>
+                        <div class="bench-stat"><small>Pair-interactions/s</small><strong data-bench-pairs>—</strong></div>
+                        <div class="bench-stat bench-stat--gap"><small>vs CUDA kernel</small><strong data-bench-ratio>—</strong></div>
+                      </div>
+                      <p class="bench-foot" data-bench-foot hidden>A fixed seed gives the same result every run. Not a like-for-like race: CUDA is native C++ at N = 10,000 on an RTX 5050; this is JavaScript in one browser worker at N = 1,000. Throughput is normalised per pair-interaction.</p>
+                    </div>
                   </div>
                 </div>
                 <div class="wire-panel" data-wire-panel role="group" aria-label="CUDA N-Body real architecture" hidden>
@@ -903,11 +919,135 @@
       </div>
     </section>
 
+    <!-- ============ THE 9:05 PM INCIDENT ROOM ============ -->
+    <section class="section incident" id="incident-room" aria-labelledby="incident-title">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-label" data-reveal><i>04</i> On-Call Drill</span>
+          <span class="section-note" data-reveal style="--d:.1s">A fictional Passmate drill — readable logs, real stack</span>
+        </div>
+        <div class="incident-head">
+          <h2 class="section-title" id="incident-title" data-reveal>The 9:05 PM<br><em>Incident Room.</em></h2>
+          <p class="incident-intro" data-reveal style="--d:.15s">It’s 21:05 at the hostel gate. A student’s out-pass says <b>APPROVED</b>, the warden signed off at 20:58, and the scanner still flashes red. You have the evidence and one job: find what broke, fix it properly, write it down. Fictional training drill, real Passmate stack — no real users, no network calls.</p>
+        </div>
+
+        <div class="incident-board" data-incident data-reveal>
+          <div class="incident-bar">
+            <div class="incident-case">
+              <span class="incident-pip" aria-hidden="true"></span>
+              <b>INC-0905</b>
+              <span class="incident-case-sub">Passmate · gate-2 rejects a valid pass</span>
+            </div>
+            <ol class="incident-steps" aria-label="Drill progress">
+              <li data-inc-step="1" class="is-active"><i>01</i> Triangulate</li>
+              <li data-inc-step="2"><i>02</i> Diagnose</li>
+              <li data-inc-step="3"><i>03</i> Fix</li>
+              <li data-inc-step="4"><i>04</i> Write-up</li>
+            </ol>
+            <button class="incident-reset" type="button" data-inc-reset hidden>Restart drill ↻</button>
+          </div>
+
+          <div class="incident-grid">
+            <!-- Evidence -->
+            <div class="incident-evidence">
+              <div class="inc-evidence-inner">
+              <div class="incident-kicker"><span>01 · Read the scene</span><em data-inc-read>0 / 5 opened</em></div>
+              <p class="incident-task">Open at least three evidence cards. One holds the smoking gun; the rest rule out the easy suspects.</p>
+              <div class="incident-cards" role="group" aria-label="Evidence cards">
+                <button class="inc-card" type="button" data-inc-ev="app" aria-pressed="false"><b>App log</b><small>student phone · 21:04</small><i aria-hidden="true"></i></button>
+                <button class="inc-card" type="button" data-inc-ev="api" aria-pressed="false"><b>API response</b><small>GET /api/passes/412</small><i aria-hidden="true"></i></button>
+                <button class="inc-card" type="button" data-inc-ev="db" aria-pressed="false"><b>SQLite row</b><small>passes · id 412</small><i aria-hidden="true"></i></button>
+                <button class="inc-card" type="button" data-inc-ev="otp" aria-pressed="false"><b>Auth log</b><small>OTP + JWT · 20:41–20:58</small><i aria-hidden="true"></i></button>
+                <button class="inc-card inc-card--wide" type="button" data-inc-ev="gate" aria-pressed="false"><b>Gate scanner</b><small>gate-2 · 21:05:07 · the rejection</small><i aria-hidden="true"></i></button>
+              </div>
+              <div class="inc-viewer" data-inc-viewer role="region" aria-live="polite" aria-label="Evidence viewer">
+                <div class="inc-viewer-head">
+                  <span class="inc-viewer-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                  <span class="inc-viewer-title" data-inc-viewer-title>Evidence viewer</span>
+                  <span class="inc-viewer-tag" data-inc-viewer-tag>idle</span>
+                </div>
+                <pre class="inc-viewer-body"><code data-inc-viewer-code>Tap a card above to read its log.
+Every line here is fictional — written for this drill.</code></pre>
+              </div>
+              </div>
+            </div>
+
+            <!-- Decisions -->
+            <div class="incident-decisions">
+              <div class="inc-block" data-inc-block="cause" role="group" aria-labelledby="inc-cause-title">
+                <h3 class="inc-block-title" id="inc-cause-title" tabindex="-1"><span>02</span> What actually broke at the gate?</h3>
+                <p class="inc-hint" data-inc-cause-hint>Read 3 evidence cards to unlock your call.</p>
+                <div class="inc-options" data-inc-causes>
+                  <button type="button" class="inc-option" data-inc-cause="otp" disabled><b>OTP login never completed</b><small>The student wasn’t properly authenticated, so the QR was issued without a real session.</small></button>
+                  <button type="button" class="inc-option" data-inc-cause="tz" disabled><b>Time-zone mismatch</b><small>The gate read the UTC expiry (16:30Z) as local wall-clock time, so a pass valid till 10:00 PM IST looked dead.</small></button>
+                  <button type="button" class="inc-option" data-inc-cause="warden" disabled><b>The warden never approved it</b><small>The pass is still pending and the app is showing a stale cached status.</small></button>
+                  <button type="button" class="inc-option" data-inc-cause="qr" disabled><b>The QR couldn’t be verified</b><small>The scanner rejected the QR as corrupt or forged before it ever checked the expiry.</small></button>
+                </div>
+                <p class="inc-feedback" data-inc-cause-feedback role="status" aria-live="polite" hidden></p>
+              </div>
+
+              <div class="inc-block" data-inc-block="fix" role="group" aria-labelledby="inc-fix-title" hidden>
+                <h3 class="inc-block-title" id="inc-fix-title" tabindex="-1"><span>03</span> Pick the fix you’d actually ship</h3>
+                <div class="inc-options" data-inc-fixes>
+                  <button type="button" class="inc-option" data-inc-fix="override"><b>Blanket security override</b><small>Give guards a one-tap override for any denied pass.</small></button>
+                  <button type="button" class="inc-option" data-inc-fix="extend"><b>Add 5½ hours at the scanner</b><small>Offset every expiry by +5:30 so it lines up with IST.</small></button>
+                  <button type="button" class="inc-option" data-inc-fix="utc"><b>UTC everywhere, local only for display</b><small>Store and compare ISO-8601 UTC at the gate; format to IST in the UI. Pin pass #412 in a regression test.</small></button>
+                  <button type="button" class="inc-option" data-inc-fix="noexpiry"><b>Skip expiry checks</b><small>Let security accept any pass whose QR signature verifies.</small></button>
+                </div>
+                <p class="inc-feedback" data-inc-fix-feedback role="status" aria-live="polite" hidden></p>
+              </div>
+
+              <div class="inc-block" data-inc-block="write" role="group" aria-labelledby="inc-write-title" hidden>
+                <h3 class="inc-block-title" id="inc-write-title" tabindex="-1"><span>04</span> Write the one-line post-mortem</h3>
+                <p class="inc-hint inc-hint--open">Future-you will read this at 2 AM. Name what broke, why, and what stops a repeat.</p>
+                <label class="sr-only" for="incident-pm">One-line post-mortem</label>
+                <textarea class="inc-pm" id="incident-pm" data-inc-pm rows="3" maxlength="170" placeholder="Pass #412 was rejected because…"></textarea>
+                <div class="inc-pm-meta"><span>Or start from a draft — edit it in your own words:</span><span><output data-inc-pm-count>0</output>/170</span></div>
+                <div class="inc-chips" role="group" aria-label="Post-mortem drafts">
+                  <button type="button" class="inc-chip" data-inc-chip data-pm="Gate read a UTC expiry as local time; every layer now compares UTC, with a regression test for pass #412.">Draft 1 · plain</button>
+                  <button type="button" class="inc-chip" data-inc-chip data-pm="Pass #412 looked expired at 21:05 IST because the scanner compared 16:30Z to local wall-clock time; fixed with UTC storage, UTC checks and a pinned test.">Draft 2 · precise</button>
+                  <button type="button" class="inc-chip" data-inc-chip data-pm="A time-zone bug blocked a valid pass at the gate; the fix makes UTC the rule everywhere and adds a regression test for pass #412.">Draft 3 · short</button>
+                </div>
+                <div class="inc-actions">
+                  <button class="inc-file" type="button" data-inc-file disabled>File the incident report <svg class="icon"><use href="#i-arrow-ur"/></svg></button>
+                  <span class="inc-file-hint" data-inc-file-hint>Write at least 20 characters to file it.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Incident report (shown after filing) -->
+          <div class="inc-report" data-inc-report tabindex="-1" hidden>
+            <div class="inc-report-stamp" data-inc-stamp aria-hidden="true">RESOLVED</div>
+            <div class="inc-report-head">
+              <div>
+                <span class="inc-report-kicker">Incident report · INC-0905 · Passmate</span>
+                <h3>Gate pass rejected a valid pass at 21:05</h3>
+              </div>
+              <div class="inc-score" aria-label="Drill score"><strong data-inc-score>100</strong><span>/ 100</span><small>drill score</small></div>
+            </div>
+            <dl class="inc-report-grid">
+              <div><dt>Evidence opened</dt><dd data-inc-report-ev>—</dd></div>
+              <div><dt>Wrong calls</dt><dd data-inc-report-wrong>—</dd></div>
+              <div><dt>Root cause</dt><dd>UTC expiry compared against local IST at the gate</dd></div>
+              <div><dt>Fix</dt><dd>UTC on the wire, in SQLite and at the gate; IST only for display + a pinned regression test</dd></div>
+            </dl>
+            <blockquote class="inc-report-pm"><span>Post-mortem</span><p data-inc-report-pm>—</p></blockquote>
+            <div class="inc-report-actions">
+              <button class="btn btn-solid inc-copy" type="button" data-inc-copy><svg class="icon"><use href="#i-copy"/></svg> Copy post-mortem</button>
+              <button class="btn btn-line inc-again" type="button" data-inc-again>Run the drill again ↻</button>
+              <span class="inc-report-foot">Fictional drill, no real incident. Passmate’s real stack: React, Node/Express, SQLite, JWT + OTP, 5 roles.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ JOURNEY ============ -->
     <section class="section journey" id="journey" aria-labelledby="journey-title">
       <div class="container">
         <div class="section-head">
-          <span class="section-label" data-reveal><i>04</i> Field Log</span>
+          <span class="section-label" data-reveal><i>05</i> Field Log</span>
           <span class="section-note" data-reveal style="--d:.1s">Education, training &amp; the wins so far</span>
         </div>
         <div class="journey-head">
@@ -987,7 +1127,7 @@
       <div class="tear tear--top" aria-hidden="true"><svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path fill="#ff4a1c" d="M0,30 L36,22 L71,34 L112,18 L148,29 L190,15 L232,32 L271,24 L303,38 L349,20 L388,31 L421,17 L463,33 L507,19 L548,35 L590,23 L621,36 L665,16 L703,30 L748,21 L789,37 L832,25 L869,38 L915,17 L952,31 L996,22 L1038,36 L1080,19 L1127,33 L1168,24 L1207,38 L1252,18 L1291,31 L1336,22 L1381,35 L1412,26 L1440,30 L1440,60 L0,60 Z"/></svg></div>
       <div class="container contact-inner">
         <div class="section-head section-head--ink">
-          <span class="section-label" data-reveal><i>05</i> Open Channel</span>
+          <span class="section-label" data-reveal><i>06</i> Open Channel</span>
           <span class="contact-avail" data-reveal style="--d:.1s"><span class="pulse-dot pulse-dot--ink"></span>Open to FDE / SDE internships</span>
         </div>
 
@@ -1212,7 +1352,7 @@
       <ul class="console-list" id="console-list" role="listbox" aria-label="Console actions">
         <li class="console-group" role="presentation">Explore</li>
         <li role="presentation"><a class="console-item" id="console-opt-1" role="option" aria-selected="true" href="#about" data-console-item data-console-type="scroll" data-console-keywords="about listen mission field notes translator"><span class="ci-title">About <small>Field Notes · the translator desk</small></span><span class="ci-kind">Jump</span></a></li>
-        <li role="presentation"><a class="console-item" id="console-opt-2" role="option" aria-selected="false" href="#work" data-console-item data-console-type="scroll" data-console-keywords="work projects passmate prepflow deliveriq cuda shipped"><span class="ci-title">Work <small>Four shipped projects with demos</small></span><span class="ci-kind">Jump</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-2" role="option" aria-selected="false" href="#work" data-console-item data-console-type="scroll" data-console-keywords="work projects passmate prepflow deliveriq cuda shipped wire it up architecture diagram real stack"><span class="ci-title">Work <small>Four shipped projects with demos</small></span><span class="ci-kind">Jump</span></a></li>
         <li role="presentation"><a class="console-item" id="console-opt-3" role="option" aria-selected="false" href="#toolkit" data-console-item data-console-type="scroll" data-console-keywords="toolkit skills stack tools receipts belt"><span class="ci-title">Toolkit <small>Utility belt · show receipts</small></span><span class="ci-kind">Jump</span></a></li>
         <li role="presentation"><a class="console-item" id="console-opt-4" role="option" aria-selected="false" href="#journey" data-console-item data-console-type="scroll" data-console-keywords="journey experience education timeline wins achievements leetcode aws hackathon"><span class="ci-title">Journey <small>Field log · education &amp; wins</small></span><span class="ci-kind">Jump</span></a></li>
         <li role="presentation"><a class="console-item" id="console-opt-5" role="option" aria-selected="false" href="#contact" data-console-item data-console-type="scroll" data-console-keywords="contact open channel email hello links"><span class="ci-title">Contact <small>Open channel</small></span><span class="ci-kind">Jump</span></a></li>
@@ -1220,12 +1360,13 @@
         <li role="presentation"><a class="console-item" id="console-opt-6" role="option" aria-selected="false" href="#demo-passmate" data-console-item data-console-type="demo" data-console-keywords="passmate warden demo gate pass approve reject qr"><span class="ci-title">Warden’s desk <small>Approve or send back gate passes</small></span><span class="ci-kind">Play</span></a></li>
         <li role="presentation"><a class="console-item" id="console-opt-7" role="option" aria-selected="false" href="#demo-viva" data-console-item data-console-type="demo" data-console-keywords="prepflow viva demo interview practice question answer"><span class="ci-title">Mock viva <small>Answer a question, get a local rubric</small></span><span class="ci-kind">Play</span></a></li>
         <li role="presentation"><a class="console-item" id="console-opt-8" role="option" aria-selected="false" href="#demo-eta" data-console-item data-console-type="demo" data-console-keywords="deliveriq eta demo delivery scooter traffic rain estimate"><span class="ci-title">ETA lab <small>Move sliders, watch the scooter &amp; ETA</small></span><span class="ci-kind">Play</span></a></li>
-        <li role="presentation"><a class="console-item" id="console-opt-9" role="option" aria-selected="false" href="#demo-cuda" data-console-item data-console-type="demo" data-console-keywords="cuda nbody n-body gpu race demo benchmark particles"><span class="ci-title">Race the GPU <small>CPU vs GPU on 10,000 bodies</small></span><span class="ci-kind">Play</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-9" role="option" aria-selected="false" href="#demo-cuda" data-console-item data-console-type="demo" data-console-keywords="cuda nbody n-body gpu race demo benchmark particles worker run it yourself your device"><span class="ci-title">Race the GPU <small>CPU vs GPU + run N-body on your device</small></span><span class="ci-kind">Play</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-17" role="option" aria-selected="false" href="#incident-room" data-console-item data-console-type="scroll" data-console-keywords="incident room on-call drill debug logs passmate 9:05 gate pass root cause post-mortem fires"><span class="ci-title">Incident Room <small>Playable on-call drill · 9:05 PM gate pass</small></span><span class="ci-kind">Play</span></a></li>
         <li role="presentation"><a class="console-item" id="console-opt-10" role="option" aria-selected="false" href="#brief-builder" data-console-item data-console-type="brief" data-console-keywords="hire ship brief builder email draft contact message"><span class="ci-title">Draft a brief <small>Build a short email without a blank page</small></span><span class="ci-kind">Write</span></a></li>
         <li class="console-group" role="presentation">Actions</li>
         <li role="presentation"><button class="console-item" id="console-opt-11" type="button" role="option" aria-selected="false" data-console-item data-console-type="copy" data-console-keywords="copy email gmail address clipboard"><span class="ci-title">Copy email <small>agheraharsh2@gmail.com</small></span><span class="ci-kind">Copy</span></button></li>
         <li role="presentation"><a class="console-item" id="console-opt-12" role="option" aria-selected="false" href="assets/Harsh_Aghera_Resume.pdf" download="Harsh_Aghera_Resume.pdf" data-console-item data-console-type="resume" data-console-keywords="resume résumé cv pdf download"><span class="ci-title">Download résumé <small>One-page PDF</small></span><span class="ci-kind">Save</span></a></li>
-        <li role="presentation"><button class="console-item" id="console-opt-13" type="button" role="option" aria-selected="false" data-console-item data-console-type="passport" data-console-keywords="passport stamps field pass progress collect"><span class="ci-title">Open stamp card <small>Field Pass · <span data-console-stamp-count>0/4</span> collected</small></span><span class="ci-kind">Open</span></button></li>
+        <li role="presentation"><button class="console-item" id="console-opt-13" type="button" role="option" aria-selected="false" data-console-item data-console-type="passport" data-console-keywords="passport stamps field pass progress collect tear off keepsake png download"><span class="ci-title">Open stamp card <small>Field Pass · <span data-console-stamp-count>0/4</span> collected</small></span><span class="ci-kind">Open</span></button></li>
         <li role="presentation" hidden data-console-note-row><button class="console-item" id="console-opt-14" type="button" role="option" aria-selected="false" data-console-item data-console-type="note" data-console-keywords="field note 001 read unlocked"><span class="ci-title">Read Field Note #001 <small>“The ticket is rarely the problem”</small></span><span class="ci-kind">Read</span></button></li>
         <li role="presentation"><a class="console-item" id="console-opt-15" role="option" aria-selected="false" href="https://github.com/Harshaghera111" target="_blank" rel="noopener" data-console-item data-console-type="external" data-console-keywords="github code repositories repos"><span class="ci-title">GitHub <small>Harshaghera111 · all repositories</small></span><span class="ci-kind">Open ↗</span></a></li>
         <li role="presentation"><a class="console-item" id="console-opt-16" role="option" aria-selected="false" href="https://www.linkedin.com/in/harshaghera" target="_blank" rel="noopener" data-console-item data-console-type="external" data-console-keywords="linkedin profile connect"><span class="ci-title">LinkedIn <small>linkedin.com/in/harshaghera</small></span><span class="ci-kind">Open ↗</span></a></li>

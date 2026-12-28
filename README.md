@@ -31,10 +31,11 @@ Deploy by uploading the whole `portfolio` folder to GitHub Pages, Netlify, Verce
 | `css/sections-b.css` | Toolkit bento, journey timeline, field wins, contact, footer, toast |
 | `css/motion.css` | Reveal animations, responsive breakpoints, reduced-motion support |
 | `css/fieldkit.css` | Field kit part 1: pass flip + passport, translator desk, receipts toggle, demo shells |
-| `css/fieldkit-b.css` | Field kit part 2: brief builder, field-note dialog, field console, mobile + reduced-motion tweaks |
+| `css/fieldkit-b.css` | Field kit part 2 + the wow batch: brief builder, field-note dialog, field console & Field Guide, sound toggle, print dossier, tear-off pass, Wire it up, N-body bench, Incident Room, mobile + reduced-motion tweaks |
 | `script.js` | Preloader, cursor, role rotator, reveals, counters, sticky deck, tilt, marquee, N-body canvas, copy email, IST clock |
 | `js/fieldkit.js` | Translator, Warden's desk, mock viva, ETA lab, GPU race, toolkit receipts |
-| `js/fieldkit-b.js` | Pass flip, field passport + stamps, field-note dialog, brief builder, field console |
+| `js/fieldkit-b.js` | Pass flip, field passport + stamps, field-note dialog, brief builder, field console & Field Guide, sound synth, tear-off pass, Wire it up, N-body bench, Incident Room |
+| `js/nbody-worker.js` | Web Worker that runs the in-browser N-body micro-benchmark (seeded, deterministic) |
 | `assets/favicon.svg` | Favicon |
 | `assets/Harsh_Aghera_Resume.pdf` | Résumé linked from the hero |
 
@@ -43,8 +44,9 @@ Deploy by uploading the whole `portfolio` folder to GitHub Pages, Netlify, Verce
 - **Hero** — "HARSH / Aghera.", rotating role strip, field-pass card, quick links.
 - **About** — dictionary definition of a forward-deployed engineer, three working-principle cards.
 - **By the numbers** — animated counters (CGPA, projects, LeetCode, CUDA speedup).
-- **Selected work** — Passmate, PrepFlow AI, DeliverIQ and a CUDA N-body simulation in a sticky-scroll card deck, each with hand-drawn CSS/SVG/canvas art.
+- **Selected work** — Passmate, PrepFlow AI, DeliverIQ and a CUDA N-body simulation in a sticky-scroll card deck, each with hand-drawn CSS/SVG/canvas art and a **Wire it up** map of the real stack.
 - **Toolkit** — scrolling marquees and a bento grid of languages, backend, frontend, data/AI, tools and currently-learning items.
+- **On-Call Drill** — **The 9:05 PM Incident Room**, a playable on-call incident on the Passmate stack: read the logs, name the root cause, pick the fix and file a post-mortem.
 - **Journey** — education and training timeline plus "Field wins" (PromptWars, Indiaspora Global AI Summit, LeetCode, AWS).
 - **Contact** — email with copy button, socials, location and local IST clock, plus a **Brief Builder** that drafts a short email locally and opens it in your mail app.
 
@@ -58,11 +60,18 @@ Deploy by uploading the whole `portfolio` folder to GitHub Pages, Netlify, Verce
 - **Race the GPU** — replay the CUDA N-body benchmark: 10,000 bodies, 100 steps, 0.177 s on the GPU vs 140.38 s on the CPU (~793×).
 - **Toolkit receipts** — toggle short notes showing where each tool was actually used.
 - **Field passport** — collect four stamps as you read (About → Listen, Work → Build, Journey → Prove, Contact → Ship). All four unlock **Field Note #001**; stamps persist per browser session via `sessionStorage`.
-- **Field console** — press `/` or `Ctrl/Cmd+K` (or the footer button) to jump to sections, start a demo, copy the email, open the stamp card or download the résumé.
+- **Field console** — press `/` or `Ctrl/Cmd+K` (or the footer button) to jump to sections and the Incident Room, start a demo, copy the email, open the stamp card or download the résumé.
+- **Field Guide answers** — type a question into the Field Console ("why FDE", "what's your stack", "what is the incident room", "how do I print the dossier", "sudo"…) and the console answers in its own field-guide card.
+- **Tactile sound** — the header **SOUNDS** toggle synthesises small Web Audio clicks, stamps and dings (no audio files, no network). Off by default; the choice is remembered per browser.
+- **Field Dossier (print)** — `@media print` strips the chrome and interactive demos and lays the page out as an A4 dossier; use **Print dossier** in the footer or `Ctrl/Cmd+P`.
+- **Tear off your pass** — once all four stamps are collected, **Tear off your pass** draws a stamped 1080×1350 Field Pass PNG on a canvas in your browser and downloads it as `harsh-aghera-field-pass.png`.
+- **Wire it up** — each project card's **Wire it up** button swaps the miniature demo for a hand-drawn map of what was actually built; every node is clickable and explains its layer.
+- **Run it yourself (N-body bench)** — inside the CUDA demo, run a real N = 1,000 × 40-step direct O(N²) simulation in a Web Worker on your own device and compare normalised throughput with the CUDA kernel's ≈ 28.25B pair-interactions/s. Explicitly *not a like-for-like race*; fixed seed, `performance.now()` timing.
+- **The 9:05 PM Incident Room** — a fictional, local-only on-call drill on the Passmate stack: five evidence cards (app, API, SQLite, auth, gate scanner) unlock the diagnosis after three opens; pick the root cause and the fix, write or draft a one-line post-mortem, file the report with a RESOLVED stamp and a drill score, copy it, or run the drill again.
 
 ### Demo honesty
 
-Every interactive piece runs entirely in the browser with deterministic, hand-written logic — there are no API calls, no AI requests and no network calls. The Warden's desk, mock viva, ETA lab and GPU race are labelled as playable demos that illustrate the real projects' behaviour; the actual stacks (Passmate's REST API + SQLite, PrepFlow's Gemini questions + Groq LLaMA 3.1 grading, DeliverIQ's model trained on 41,944 orders, the CUDA N-body code) are described separately in the project copy. The ETA lab is a simple estimate (base 24 km/h, rain ×1.18, 40-minute promise), not the trained model. The Brief Builder only composes a `mailto:` draft — nothing is sent from the page.
+Every interactive piece runs entirely in the browser with deterministic, hand-written logic — there are no API calls, no AI requests and no network calls. The Warden's desk, mock viva, ETA lab and GPU race are labelled as playable demos that illustrate the real projects' behaviour; the actual stacks (Passmate's REST API + SQLite, PrepFlow's Gemini questions + Groq LLaMA 3.1 grading, DeliverIQ's model trained on 41,944 orders, the CUDA N-body code) are described separately in the project copy, and **Wire it up** shows those stacks layer by layer. The ETA lab is a simple estimate (base 24 km/h, rain ×1.18, 40-minute promise), not the trained model. The **Run it yourself** bench is a real JS N-body run, but its ratio against CUDA compares normalised throughput, not the same N, step count or hardware; the GPU reference numbers (N = 10,000, 100 steps, 0.177 s kernel time on an RTX 5050) are Harsh's own measurements. The **9:05 PM Incident Room** uses fictional logs and a fictional student on Passmate's real stack; no real users, no network. The Brief Builder only composes a `mailto:` draft — nothing is sent from the page.
 
 ## Editing
 
@@ -78,4 +87,4 @@ Every interactive piece runs entirely in the browser with deterministic, hand-wr
 - Respects `prefers-reduced-motion`; the N-body canvas pauses when off-screen.
 - All animations are CSS/vanilla JS — no libraries, frameworks or trackers. Fonts load from Google Fonts, so the typography needs an internet connection (system fallbacks are defined).
 - The copy-email button falls back to selecting the address if the browser blocks clipboard access.
-- Field kit demos and dialogs are keyboard-accessible (console: arrows, Home/End, Enter, Esc; pass card: Enter/Space; native `<dialog>` focus handling) and respect `prefers-reduced-motion` (instant GPU race, shorter auto-note delay).
+- Field kit demos and dialogs are keyboard-accessible (console: arrows, Home/End, Enter, Esc; pass card: Enter/Space; Incident Room: native buttons + live status regions; native `<dialog>` focus handling) and respect `prefers-reduced-motion` (instant GPU race, no pulse/stamp/reveal animations, shorter auto-note delay).

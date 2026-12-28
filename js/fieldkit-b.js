@@ -135,6 +135,167 @@
     });
   });
 
+  /* ==========================================================
+     RUN IT YOURSELF — N-body benchmark in a Web Worker
+     ========================================================== */
+  const benchRoot = $('[data-bench]');
+  if (benchRoot) {
+    const BENCH = { n: 1000, steps: 40, seed: 20261228 };
+    // CUDA reference: 0.177 s kernel time for 10,000 bodies x 100 steps
+    const GPU_REF_RATE = ((10000 * 9999 / 2) * 100) / 0.177;
+    const runBtn = $('[data-bench-run]', benchRoot);
+    const label = $('[data-bench-label]', benchRoot);
+    const status = $('[data-bench-status]', benchRoot);
+    const out = $('[data-bench-out]', benchRoot);
+    const foot = $('[data-bench-foot]', benchRoot);
+    const timeEl = $('[data-bench-time]', benchRoot);
+    const pairsEl = $('[data-bench-pairs]', benchRoot);
+    const ratioEl = $('[data-bench-ratio]', benchRoot);
+    let busy = false;
+
+    function fmtRate(rate) {
+      if (rate >= 1e9) return (rate / 1e9).toFixed(2).replace(/\.?0+$/, '') + 'B/s';
+      if (rate >= 1e6) return Math.round(rate / 1e6) + 'M/s';
+      if (rate >= 1e3) return Math.round(rate / 1e3) + 'k/s';
+      return Math.round(rate) + '/s';
+    }
+    function fmtSecs(secs) {
+      if (secs < 0.001) return (secs * 1e6).toFixed(0) + ' µs';
+      if (secs < 1) return (secs * 1000).toFixed(secs < 0.01 ? 2 : 1) + ' ms';
+      return secs.toFixed(2) + ' s';
+    }
+
+    function renderBench(res, where) {
+      const secs = Math.max(res.computeMs / 1000, 0.0001);
+      const pairRate = res.pairInteractions / secs;
+      const gap = GPU_REF_RATE / pairRate;
+      timeEl.textContent = fmtSecs(secs);
+      pairsEl.textContent = fmtRate(pairRate);
+      ratioEl.textContent = '≈ ' + (gap >= 10 ? Math.round(gap) : gap.toFixed(1)) + '×';
+      out.hidden = false;
+      foot.hidden = false;
+      foot.textContent = `Fixed seed · ${BENCH.n.toLocaleString('en-US')} bodies × ${BENCH.steps} steps = ${(res.pairInteractions / 1e6).toFixed(1)}M pair-updates, timed with performance.now() ${where}. Not a like-for-like race: the CUDA kernel is native C++ at N = 10,000 on an RTX 5050 (≈ ${fmtRate(GPU_REF_RATE)}). Throughput is normalised per pair-interaction.`;
+      status.textContent = `Done in ${fmtSecs(secs)} — ${where === 'on the main thread' ? 'Worker unavailable' : 'on this device'}`;
+      status.className = 'bench-status is-done';
+      runBtn.disabled = false;
+      runBtn.classList.remove('is-running');
+      runBtn.classList.add('is-done');
+      label.textContent = 'Run it again ↻';
+      busy = false;
+      playSound('ding');
+    }
+
+    function finishBenchErr(message) {
+      busy = false;
+      runBtn.disabled = false;
+      runBtn.classList.remove('is-running');
+      label.textContent = 'Run N-body on your device';
+      status.textContent = message;
+      status.className = 'bench-status is-err';
+    }
+
+    // Fallback if Workers are blocked — same deterministic loop on the main thread
+    function runInline() {
+      const n = BENCH.n, steps = BENCH.steps;
+      let seed = BENCH.seed;
+      const rnd = () => {
+        seed = (seed + 0x6D2B79F5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const x = new Float64Array(n), y = new Float64Array(n);
+      const vx = new Float64Array(n), vy = new Float64Array(n);
+      const ax = new Float64Array(n), ay = new Float64Array(n);
+      const m = new Float64Array(n);
+      for (let i = 0; i < n; i++) {
+        x[i] = rnd() * 2 - 1; y[i] = rnd() * 2 - 1;
+        vx[i] = (rnd() - 0.5) * 0.4; vy[i] = (rnd() - 0.5) * 0.4;
+        m[i] = 0.5 + rnd();
+      }
+      const eps2 = 0.01, dt = 0.01;
+      const t0 = performance.now();
+      for (let step = 0; step < steps; step++) {
+        ax.fill(0); ay.fill(0);
+        for (let i = 0; i < n; i++) {
+          const xi = x[i], yi = y[i], mi = m[i];
+          let axi = ax[i], ayi = ay[i];
+          for (let j = i + 1; j < n; j++) {
+            const dx = x[j] - xi, dy = y[j] - yi;
+            const inv = 1 / (dx * dx + dy * dy + eps2);
+            const f = inv * Math.sqrt(inv);
+            const fx = dx * f, fy = dy * f;
+            axi += fx * m[j]; ayi += fy * m[j];
+            ax[j] -= fx * mi; ay[j] -= fy * mi;
+          }
+          ax[i] = axi; ay[i] = ayi;
+        }
+        for (let i = 0; i < n; i++) {
+          vx[i] += ax[i] * dt; vy[i] += ay[i] * dt;
+          x[i] += vx[i] * dt; y[i] += vy[i] * dt;
+        }
+      }
+      const computeMs = performance.now() - t0;
+      return { computeMs, pairInteractions: (n * (n - 1) / 2) * steps };
+    }
+
+    function runBench() {
+      if (busy || !runBtn) return;
+      busy = true;
+      playSound('click');
+      runBtn.disabled = true;
+      runBtn.classList.remove('is-done');
+      runBtn.classList.add('is-running');
+      label.textContent = 'Integrating 1,000 bodies…';
+      status.textContent = 'Running in a Web Worker — the page stays responsive';
+      status.className = 'bench-status';
+
+      function runOnMain() {
+        window.setTimeout(() => {
+          try { renderBench(runInline(), 'on the main thread'); }
+          catch (err) { finishBenchErr('Could not finish the run in this browser'); }
+        }, 40);
+      }
+
+      if (typeof Worker !== 'function') { runOnMain(); return; }
+
+      let worker;
+      try {
+        worker = new Worker(new URL('js/nbody-worker.js', document.baseURI));
+      } catch (err) { runOnMain(); return; }
+
+      let settled = false;
+      const stopWorker = () => {
+        try { worker.terminate(); } catch (err) { /* already gone */ }
+      };
+      const guard = window.setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        stopWorker();
+        runOnMain();
+      }, 8000);
+
+      worker.onmessage = (event) => {
+        const data = event.data || {};
+        if (data.type !== 'done' || settled) return;
+        settled = true;
+        window.clearTimeout(guard);
+        stopWorker();
+        renderBench(data, 'in a Web Worker');
+      };
+      worker.onerror = () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(guard);
+        stopWorker();
+        runOnMain();
+      };
+      worker.postMessage({ type: 'run', n: BENCH.n, steps: BENCH.steps, seed: BENCH.seed });
+    }
+
+    if (runBtn) runBtn.addEventListener('click', runBench);
+  }
+
   function selectContents(el) {
     if (!el) return;
     try {
@@ -809,6 +970,12 @@
     { re: /^(just )?ship it\??$|\bhow do you ship\b|\bshipping mantra\b/, a: 'Ship early, ship ugly, then make it crafty. Every demo here runs locally in your browser — no fake AI, no backend theater.', m: 'Mantra · try “ship it”' },
     { re: /^sudo\b|\bwhoami\b|^root\??$|\badmin access\b/, a: 'Access denied — but nice try. Use the Field Console instead: press / anywhere, then type what you need.', m: 'Easter egg · try “sudo”' },
     { re: /\bwhat('s| is) (your|the) (tech )?stack\b|\byour stack\b|\btech stack\b/, a: 'Java · DSA · React · Node · FastAPI · CUDA · SQLite · GitHub Pages. Everything here is static HTML/CSS/JS — no build step, no trackers, no network calls.', m: 'Tech stack' },
+    { re: /\bwhat('s| is) (the )?incident room\b|\bwhat('s| is) the on[- ]call drill\b|\bhow does the incident room work\b/, a: 'The 9:05 PM Incident Room is a fictional on-call drill: a valid Passmate pass gets rejected at the hostel gate. Open the logs, name the root cause, pick the fix you’d ship and file a one-line post-mortem. Runs entirely in your browser — no real users, no network.', m: 'On-call drill · INC-0905' },
+    { re: /\bwhat does wire it up do\b|\bhow does wire it up work\b|\bwhat('s| is) wire it up\b/, a: 'Wire it up swaps a project’s local toy demo for a hand-drawn map of its real build — every box is clickable and explains the actual stack. The demo is the miniature; the map is what was really shipped.', m: 'Wire it up · real stack' },
+    { re: /\bwhat('s| is) the tear[- ]off pass\b|\btear[- ]off\b.*\bpass\b|\bhow do i (tear|download|save) (off )?my pass\b|\bhow do i (download|save) the pass\b/, a: 'Collect all four stamps — listen, build, prove, ship — around the site, then hit “Tear off your pass”. It draws a stamped Field Pass PNG on a canvas in your browser and saves it as harsh-aghera-field-pass.png.', m: 'Tear-off pass · 4/4 stamps' },
+    { re: /\bwhat does run it yourself do\b|\bhow does the (run it yourself|n[- ]body) (bench|benchmark|button) work\b|\bwhat('s| is) run it yourself\b/, a: '“Run it yourself” runs a real N-body simulation on your device — N = 1,000, 40 steps, direct O(N²) in a Web Worker. The result compares normalised throughput against the CUDA kernel’s ≈ 28.25B pair-interactions/s. It is deliberately not a like-for-like race: the GPU reference is native C++ at N = 10,000 on an RTX 5050.', m: 'Run it yourself · N-body on device' },
+    { re: /\bhow do i (turn on|enable|toggle|turn off|mute) (the )?sounds?\b|\bwhat does the sound (toggle|button) do\b/, a: 'The SOUNDS button in the header toggles small synthesised Web Audio clicks and stamps — no audio files, no network. It starts off by default, and your choice is remembered in this browser.', m: 'Tactile sound · off by default' },
+    { re: /\bhow do i (print|save|download) (the )?(field )?dossier\b|\bwhat('s| is) the field dossier\b|\bprint (this|the) (page|site|portfolio|dossier)\b/, a: 'Hit “Print dossier” in the footer (or Ctrl/Cmd + P). A print stylesheet strips the chrome and the interactive demos and lays the site out as an A4 field dossier — cover, projects, timeline.', m: 'Field dossier · print layout' },
   ];
 
   function renderConsoleGuide(query) {
@@ -1043,5 +1210,410 @@
 
     // keep the list in sync if stamps unlock while the console is open (rare, but harmless)
     filterConsole('');
+  }
+
+  /* ==========================================================
+     THE 9:05 PM INCIDENT ROOM — playable on-call drill
+     Fictional logs on the real Passmate stack. Deterministic,
+     local-only, keyboard accessible. Root cause: UTC expiry read
+     as local wall-clock time at the gate.
+     ========================================================== */
+  const incident = $('[data-incident]');
+  if (incident) {
+    const MIN_EVIDENCE = 3;
+    const PM_MIN = 20;
+    const DEFAULT_VIEWER = 'Tap a card above to read its log.\nEvery line here is fictional — written for this drill.';
+
+    const EVIDENCE = {
+      app: {
+        title: 'Student app · browser console',
+        tag: '21:04 IST',
+        body: [
+          '21:04:52  GET /api/passes/412             200',
+          '          { "status": "approved",',
+          '            "validUntil": "2026-12-28T16:30:00Z" }',
+          '21:04:53  PassCard render → "Approved · valid till 22:00"',
+          '21:05:06  Student taps "Open QR" → scans at gate-2'
+        ].join('\n')
+      },
+      api: {
+        title: 'API response · GET /api/passes/412',
+        tag: '200 OK',
+        body: [
+          'HTTP/1.1 200 OK',
+          '{',
+          '  "id": 412,',
+          '  "student": "S. Rao",',
+          '  "status": "approved",',
+          '  "approvedBy": "warden@hostel",',
+          '  "approvedAt": "2026-12-28T15:28:41Z",',
+          '  "validFrom": "2026-12-28T15:30:00Z",',
+          '  "validUntil": "2026-12-28T16:30:00Z",',
+          '  "serverTime": "2026-12-28T15:35:12Z",',
+          '  "valid": true',
+          '}'
+        ].join('\n')
+      },
+      db: {
+        title: 'SQLite row · passes (id 412)',
+        tag: 'SQLite',
+        body: [
+          'sqlite> SELECT id, status, approved_by, approved_at, valid_until',
+          '        FROM passes WHERE id = 412;',
+          '',
+          'id            412',
+          'status        approved',
+          'approved_by   warden@hostel',
+          'approved_at   2026-12-28 15:28:41+00:00',
+          'valid_from    2026-12-28 15:30:00+00:00',
+          'valid_until   2026-12-28 16:30:00+00:00'
+        ].join('\n')
+      },
+      otp: {
+        title: 'Auth log · OTP + JWT',
+        tag: 'auth ok',
+        body: [
+          '20:39:58  POST /auth/otp/request   student  +91•••••4412',
+          '20:41:03  POST /auth/otp/verify    → 200  JWT issued (role: student)',
+          '20:57:10  POST /auth/otp/request   warden   +91•••••7780',
+          '20:57:46  POST /auth/otp/verify    → 200  JWT issued (role: warden)',
+          '20:58:41  POST /api/passes/412/approve   role=warden  → 200'
+        ].join('\n')
+      },
+      gate: {
+        title: 'Gate scanner · gate-2',
+        tag: 'DENY',
+        body: [
+          '21:05:07  scan.start           gate-2',
+          '21:05:07  qr.decode            "PASS:412:v2"  ok',
+          '21:05:07  signature.verify     valid',
+          '21:05:07  expiry.check         now=2026-12-28 21:05:07',
+          '                               validUntil=2026-12-28 16:30:00',
+          '                               → 16:30:00 < 21:05:07 → EXPIRED',
+          '21:05:07  decision             DENY (code: PASS_EXPIRED)',
+          '21:05:08  student message      "Pass expired. Contact the warden."'
+        ].join('\n')
+      }
+    };
+
+    const CAUSE_BAD = {
+      otp: 'Not it. The auth log shows the student’s OTP verified at 20:41 and a JWT was issued — the warden’s OTP verified at 20:57 too. Login worked.',
+      warden: 'Not it. The SQLite row and the API response both say status “approved”, approved_by warden@hostel at 20:58 IST. The approval is real — keep looking.',
+      qr: 'Not it. The gate log says qr.decode ok and signature.verify valid. The scanner read the pass perfectly — it only rejected the expiry.'
+    };
+    const CAUSE_OK = 'That’s it. 16:30:00Z is 22:00 IST. The API knows the pass is valid (serverTime 15:35Z < validUntil 16:30Z) and the app renders it as 10:00 PM — but the scanner compares the UTC timestamp to its local clock: 16:30 < 21:05 → EXPIRED. Same instant, two clocks.';
+
+    const FIX_BAD = {
+      override: 'An override gets this student through the gate and leaves the bug in place — and a blanket override erases the audit trail that makes overrides accountable.',
+      extend: 'That’s a patch on the symptom. Pass durations would silently stretch, and the next time-zone edge (travel, DST, another client) would still slip through.',
+      noexpiry: 'Then every expired pass opens the gate. Never trade a security check for a time-zone bug.'
+    };
+    const FIX_OK = 'Clean fix. One rule: UTC on the wire, in the database and in every comparison; local time only at the human edge. The regression test pins this exact pass so it can’t come back.';
+
+    const cards = $$('[data-inc-ev]', incident);
+    const opened = new Set();
+    let viewerCurrent = null;
+
+    const readEl = $('[data-inc-read]', incident);
+    const viewer = $('[data-inc-viewer]', incident);
+    const viewerTitle = $('[data-inc-viewer-title]', incident);
+    const viewerTag = $('[data-inc-viewer-tag]', incident);
+    const viewerCode = $('[data-inc-viewer-code]', incident);
+
+    const stepEls = $$('[data-inc-step]', incident);
+    const causeBlock = $('[data-inc-block="cause"]', incident);
+    const fixBlock = $('[data-inc-block="fix"]', incident);
+    const writeBlock = $('[data-inc-block="write"]', incident);
+    const causeBtns = $$('[data-inc-cause]', incident);
+    const fixBtns = $$('[data-inc-fix]', incident);
+    const causeHint = $('[data-inc-cause-hint]', incident);
+    const causeFeedback = $('[data-inc-cause-feedback]', incident);
+    const fixFeedback = $('[data-inc-fix-feedback]', incident);
+
+    const pmInput = $('[data-inc-pm]', incident);
+    const pmCount = $('[data-inc-pm-count]', incident);
+    const chips = $$('[data-inc-chip]', incident);
+    const fileBtn = $('[data-inc-file]', incident);
+    const fileHint = $('[data-inc-file-hint]', incident);
+
+    const report = $('[data-inc-report]', incident);
+    const reportEv = $('[data-inc-report-ev]', incident);
+    const reportWrong = $('[data-inc-report-wrong]', incident);
+    const reportPm = $('[data-inc-report-pm]', incident);
+    const scoreEl = $('[data-inc-score]', incident);
+    const copyBtn = $('[data-inc-copy]', incident);
+    const resetBtn = $('[data-inc-reset]', incident);
+    const againBtn = $('[data-inc-again]', incident);
+
+    let causeSolved = false;
+    let fixSolved = false;
+    let filed = false;
+    let wrongCause = 0;
+    let wrongFix = 0;
+    let reportText = '';
+
+    function updateSteps() {
+      const readDone = opened.size >= MIN_EVIDENCE;
+      const activeIdx = !readDone ? 0 : !causeSolved ? 1 : !fixSolved ? 2 : !filed ? 3 : -1;
+      const doneArr = [readDone, causeSolved, fixSolved, filed];
+      stepEls.forEach((el, i) => {
+        el.classList.toggle('is-done', doneArr[i]);
+        el.classList.toggle('is-active', i === activeIdx);
+        if (i === activeIdx) el.setAttribute('aria-current', 'step');
+        else el.removeAttribute('aria-current');
+      });
+      incident.classList.toggle('is-filed', filed);
+    }
+
+    function renderRead() {
+      const n = opened.size;
+      if (readEl) readEl.textContent = `${n} / 5 opened`;
+      const unlocked = n >= MIN_EVIDENCE;
+      if (!causeSolved) {
+        causeBtns.forEach((btn) => {
+          if (btn.classList.contains('is-wrong')) return;
+          btn.disabled = !unlocked;
+        });
+        if (causeHint) causeHint.hidden = unlocked;
+      }
+    }
+
+    function focusQuietly(el) {
+      if (!el || el.disabled) return;
+      try { el.focus({ preventScroll: true }); } catch (err) { el.focus(); }
+    }
+
+    function showFeedback(el, kind, text) {
+      if (!el) return;
+      el.hidden = false;
+      el.className = 'inc-feedback ' + (kind === 'ok' ? 'is-ok' : 'is-bad');
+      el.textContent = text;
+    }
+
+    function pulseViewer() {
+      if (!viewer) return;
+      viewer.classList.remove('is-pulse');
+      void viewer.offsetWidth;
+      viewer.classList.add('is-pulse');
+    }
+
+    function openEvidence(id, card) {
+      const ev = EVIDENCE[id];
+      if (!ev || !card) return;
+      if (viewerTitle) viewerTitle.textContent = ev.title;
+      if (viewerTag) viewerTag.textContent = ev.tag;
+      if (viewerCode) viewerCode.textContent = ev.body;
+      const first = !opened.has(id);
+      opened.add(id);
+      card.setAttribute('aria-pressed', 'true');
+      pulseViewer();
+      if (first) playSound('click');
+      renderRead();
+      updateSteps();
+    }
+
+    function revealBlock(el) {
+      if (!el) return;
+      window.setTimeout(() => {
+        if (el.hidden) return;
+        const r = el.getBoundingClientRect();
+        if (r.top < 80 || r.bottom > window.innerHeight - 16) {
+          el.scrollIntoView({ behavior: isReduced() ? 'auto' : 'smooth', block: (el === report || el === incident) ? 'start' : 'center' });
+        }
+      }, 90);
+    }
+
+    cards.forEach((card) => {
+      card.addEventListener('click', () => openEvidence(card.dataset.incEv, card));
+    });
+
+    /* --- root cause --- */
+    function pickCause(btn) {
+      if (btn.disabled || causeSolved) return;
+      const id = btn.dataset.incCause;
+      if (id === 'tz') {
+        causeSolved = true;
+        btn.classList.add('is-right');
+        btn.setAttribute('aria-pressed', 'true');
+        causeBtns.forEach((b) => { if (b !== btn) b.disabled = true; });
+        if (causeHint) causeHint.hidden = true;
+        showFeedback(causeFeedback, 'ok', CAUSE_OK);
+        playSound('stamp');
+        fixBlock.hidden = false;
+        updateSteps();
+        revealBlock(fixBlock);
+        // the solved button just became disabled, so hand keyboard focus to the next step's heading
+        focusQuietly($('.inc-block-title', fixBlock));
+      } else {
+        wrongCause++;
+        btn.classList.add('is-wrong');
+        btn.disabled = true;
+        showFeedback(causeFeedback, 'bad', CAUSE_BAD[id]);
+        playSound('click');
+      }
+    }
+    causeBtns.forEach((btn) => btn.addEventListener('click', () => pickCause(btn)));
+
+    /* --- fix --- */
+    function pickFix(btn) {
+      if (btn.disabled || !causeSolved || fixSolved) return;
+      const id = btn.dataset.incFix;
+      if (id === 'utc') {
+        fixSolved = true;
+        btn.classList.add('is-right');
+        btn.setAttribute('aria-pressed', 'true');
+        fixBtns.forEach((b) => { if (b !== btn) b.disabled = true; });
+        showFeedback(fixFeedback, 'ok', FIX_OK);
+        playSound('stamp');
+        writeBlock.hidden = false;
+        updateSteps();
+        revealBlock(writeBlock);
+        focusQuietly(pmInput);
+      } else {
+        wrongFix++;
+        btn.classList.add('is-wrong');
+        btn.disabled = true;
+        showFeedback(fixFeedback, 'bad', FIX_BAD[id]);
+        playSound('click');
+      }
+    }
+    fixBtns.forEach((btn) => btn.addEventListener('click', () => pickFix(btn)));
+
+    /* --- post-mortem --- */
+    function syncPm() {
+      const len = pmInput.value.trim().length;
+      if (pmCount) pmCount.textContent = String(pmInput.value.length);
+      const ready = causeSolved && fixSolved && len >= PM_MIN;
+      if (fileBtn) fileBtn.disabled = !ready;
+      if (fileHint) {
+        fileHint.textContent = ready
+          ? 'Ready to file — edit it until it reads like yours.'
+          : `Write at least ${PM_MIN} characters to file it.`;
+      }
+    }
+    if (pmInput) {
+      pmInput.addEventListener('input', () => {
+        chips.forEach((c) => {
+          c.classList.toggle('is-picked', pmInput.value.trim() === c.dataset.pm);
+        });
+        syncPm();
+      });
+    }
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        if (!pmInput || pmInput.disabled) return;
+        pmInput.value = chip.dataset.pm || '';
+        chips.forEach((c) => c.classList.toggle('is-picked', c === chip));
+        pmInput.focus();
+        try { pmInput.setSelectionRange(pmInput.value.length, pmInput.value.length); } catch (err) { /* fine */ }
+        syncPm();
+        playSound('click');
+      });
+    });
+
+    function fileReport() {
+      if (filed || !causeSolved || !fixSolved || !pmInput) return;
+      reportText = pmInput.value.trim();
+      if (reportText.length < PM_MIN) return;
+      filed = true;
+      const score = Math.max(40, 100 - wrongCause * 15 - wrongFix * 10);
+      if (scoreEl) scoreEl.textContent = String(score);
+      if (reportEv) reportEv.textContent = `${opened.size} / 5`;
+      if (reportWrong) reportWrong.textContent = String(wrongCause + wrongFix);
+      if (reportPm) reportPm.textContent = '“' + reportText + '”';
+      if (report) {
+        report.hidden = false;
+        report.classList.remove('is-in');
+        void report.offsetWidth;
+        report.classList.add('is-in');
+      }
+      pmInput.disabled = true;
+      chips.forEach((c) => { c.disabled = true; });
+      if (fileBtn) fileBtn.disabled = true;
+      if (fileHint) fileHint.textContent = 'Filed. The drill is logged — see the incident report below.';
+      if (resetBtn) resetBtn.hidden = false;
+      updateSteps();
+      playSound('stamp');
+      UI.toast(`Incident report filed — INC-0905 resolved · ${score}/100`);
+      revealBlock(report);
+      focusQuietly(report);
+    }
+    if (fileBtn) fileBtn.addEventListener('click', fileReport);
+
+    if (copyBtn) {
+      copyBtn.addEventListener('click', async () => {
+        if (!filed) return;
+        const text = `INC-0905 · Passmate gate pass rejected at 21:05\nRoot cause: UTC expiry compared against local IST at the gate.\nFix: UTC on the wire, in SQLite and at the gate; IST only for display, plus a pinned regression test.\nPost-mortem: ${reportText}`;
+        let ok = false;
+        try { ok = await UI.copyText(text); } catch (err) { ok = false; }
+        UI.toast(ok ? 'Post-mortem copied — INC-0905' : 'Clipboard blocked — select the post-mortem text and copy it');
+        if (ok) playSound('ding');
+      });
+    }
+
+    function resetIncident(silent) {
+      opened.clear();
+      causeSolved = false;
+      fixSolved = false;
+      filed = false;
+      wrongCause = 0;
+      wrongFix = 0;
+      reportText = '';
+      cards.forEach((c) => c.setAttribute('aria-pressed', 'false'));
+      if (viewerTitle) viewerTitle.textContent = 'Evidence viewer';
+      if (viewerTag) viewerTag.textContent = 'idle';
+      if (viewerCode) viewerCode.textContent = DEFAULT_VIEWER;
+      if (viewer) viewer.classList.remove('is-pulse');
+      causeBtns.forEach((b) => {
+        b.disabled = true;
+        b.classList.remove('is-right', 'is-wrong');
+        b.removeAttribute('aria-pressed');
+      });
+      fixBtns.forEach((b) => {
+        b.disabled = false;
+        b.classList.remove('is-right', 'is-wrong');
+        b.removeAttribute('aria-pressed');
+      });
+      [causeFeedback, fixFeedback].forEach((el) => {
+        if (!el) return;
+        el.hidden = true;
+        el.textContent = '';
+        el.className = 'inc-feedback';
+      });
+      if (causeHint) {
+        causeHint.hidden = false;
+        causeHint.textContent = `Read ${MIN_EVIDENCE} evidence cards to unlock your call.`;
+      }
+      if (fixBlock) fixBlock.hidden = true;
+      if (writeBlock) writeBlock.hidden = true;
+      if (report) {
+        report.hidden = true;
+        report.classList.remove('is-in');
+      }
+      if (pmInput) {
+        pmInput.value = '';
+        pmInput.disabled = false;
+      }
+      chips.forEach((c) => {
+        c.disabled = false;
+        c.classList.remove('is-picked');
+      });
+      if (pmCount) pmCount.textContent = '0';
+      if (fileBtn) fileBtn.disabled = true;
+      if (fileHint) fileHint.textContent = `Write at least ${PM_MIN} characters to file it.`;
+      if (resetBtn) resetBtn.hidden = true;
+      renderRead();
+      updateSteps();
+      if (!silent) {
+        playSound('paper');
+        revealBlock(incident);
+        focusQuietly(cards[0]);
+        UI.toast('Incident Room reset — fresh shift, same logs');
+      }
+    }
+    if (resetBtn) resetBtn.addEventListener('click', () => resetIncident(false));
+    if (againBtn) againBtn.addEventListener('click', () => resetIncident(false));
+
+    resetIncident(true);
   }
 })();
