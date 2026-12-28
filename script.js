@@ -21,6 +21,7 @@
   const preloader = $('.preloader');
   const loaderCount = $('.preloader-count');
   const loaderBar = $('.preloader-bar span');
+  const loaderState = $('[data-proof-state]');
   let loaderDone = false;
 
   function finishLoading() {
@@ -35,15 +36,31 @@
   }
 
   if (preloader && !isReduced()) {
+    // Press-proof choreography: the plates slide into registration
+    // (--mis 1.4 → 0.2) while the proof is "printed", then a stamp lands.
     const start = performance.now();
-    const duration = 950;
+    const duration = 900;
+    const phases = ['Inking the plates', 'Pulling the proof', 'Checking registration', 'Off the press'];
+    let lastPhase = -1;
     const tick = (now) => {
+      if (loaderDone) return;
       const t = clamp((now - start) / duration, 0, 1);
-      const pct = Math.round((1 - Math.pow(1 - t, 3)) * 100);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const pct = Math.round(eased * 100);
       if (loaderCount) loaderCount.textContent = pct + '%';
-      if (loaderBar) loaderBar.style.transform = `scaleX(${pct / 100})`;
-      if (t < 1) requestAnimationFrame(tick);
-      else window.setTimeout(finishLoading, 120);
+      if (loaderBar) loaderBar.style.transform = `scaleX(${eased})`;
+      preloader.style.setProperty('--mis', (1.4 - eased * 1.2).toFixed(3));
+      const phase = t < 0.34 ? 0 : t < 0.68 ? 1 : t < 1 ? 2 : 3;
+      if (phase !== lastPhase) {
+        lastPhase = phase;
+        if (loaderState) loaderState.textContent = phases[phase];
+      }
+      if (t < 1) {
+        requestAnimationFrame(tick);
+      } else {
+        preloader.classList.add('is-ready');
+        window.setTimeout(finishLoading, 280);
+      }
     };
     requestAnimationFrame(tick);
     window.setTimeout(finishLoading, 4500); // never trap the page

@@ -26,7 +26,7 @@ Deploy by uploading the whole `portfolio` folder to GitHub Pages, Netlify, Verce
 | File | Purpose |
 | --- | --- |
 | `index.html` | All page markup, inline SVG icon sprite and project artwork |
-| `css/base.css` | Design tokens, reset, header/nav, hero, field-pass card, ticker, preloader, cursor |
+| `css/base.css` | Design tokens, reset, header/nav, hero, field-pass card, ticker, press-proof preloader, cursor |
 | `css/sections.css` | Mission, stats, work deck, four project illustrations, torn edges |
 | `css/sections-b.css` | Toolkit bento, journey timeline, field wins, contact, footer, toast |
 | `css/motion.css` | Reveal animations, responsive breakpoints, reduced-motion support |
@@ -41,6 +41,7 @@ Deploy by uploading the whole `portfolio` folder to GitHub Pages, Netlify, Verce
 
 ## Sections
 
+- **Opening** — a press-proof preloader: a cream proof sheet on a dark press bed, with an ink plate and a vermilion plate sliding into registration while the counter runs, then a **Ship it** stamp lands before the sheet lifts away. Skipped under `prefers-reduced-motion` and with JS off.
 - **Hero** — "HARSH / Aghera.", rotating role strip, field-pass card, quick links.
 - **About** — dictionary definition of a forward-deployed engineer, three working-principle cards.
 - **By the numbers** — animated counters (CGPA, projects, LeetCode, CUDA speedup).
