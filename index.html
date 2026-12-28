@@ -53,48 +53,65 @@
   <div class="cursor-ring" aria-hidden="true"></div>
   <div class="scroll-progress" aria-hidden="true"><span></span></div>
 
-  <!-- preloader · a fresh press proof -->
+  <!-- preloader · the press at work -->
   <div class="preloader" aria-hidden="true">
     <div class="preloader-inner">
       <i class="proof-crop proof-crop--tl"></i>
       <i class="proof-crop proof-crop--tr"></i>
       <i class="proof-crop proof-crop--bl"></i>
       <i class="proof-crop proof-crop--br"></i>
-      <div class="proof">
-        <div class="proof-top">
-          <span class="proof-kicker"><i></i>Field notes · press proof</span>
-          <span class="proof-reg">
-            <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
-              <g class="reg-echo"><circle cx="22" cy="22" r="10"/><path d="M22 4v9M22 31v9M4 22h9M31 22h9"/></g>
-              <g class="reg-ink"><circle cx="22" cy="22" r="10"/><path d="M22 4v9M22 31v9M4 22h9M31 22h9"/></g>
-            </svg>
-          </span>
-          <span class="proof-loc">Bengaluru · 12.97°N 77.59°E</span>
-        </div>
-
-        <div class="proof-name">
-          <span class="proof-plate proof-plate--ink">HARSH<br><em>Aghera</em><b>.</b></span>
-          <span class="proof-plate proof-plate--echo">HARSH<br><em>Aghera</em><b>.</b></span>
-        </div>
-        <span class="proof-note">still warm<br>from the press<svg viewBox="0 0 44 24" aria-hidden="true" focusable="false"><path d="M41 3C29 2 15 7 6 19M6 19l9-2.6M6 19l1.2-9"/></svg></span>
-
-        <div class="proof-bottom">
-          <div class="proof-status">
-            <span class="proof-state" data-proof-state>Inking the plates</span>
-            <span class="preloader-count">0%</span>
+      <div class="press">
+        <div class="press-rig" aria-hidden="true">
+          <div class="press-rig-top">
+            <span class="press-brand"><i></i>HA Press · No. 01</span>
+            <span class="press-rail"><i class="press-head"></i></span>
+            <span class="press-sheet-tag">Sheet 01 · A4</span>
           </div>
-          <div class="preloader-bar"><span></span></div>
-          <div class="proof-foot">
-            <span class="proof-swatches">
-              <i style="--c:#14130f"></i><i style="--c:#ff4a1c"></i><i style="--c:#d8f24b"></i><i style="--c:#1f3bff"></i><i style="--c:#f2ecdf"></i>
-            </span>
-            <span class="proof-foot-label">Printed live in your browser</span>
+          <div class="press-rollers">
+            <span class="press-roller"></span>
+            <span class="press-roller press-roller--b"></span>
+            <span class="press-slot"><i></i></span>
           </div>
         </div>
+        <div class="press-feed">
+          <div class="proof">
+            <div class="proof-top">
+              <span class="proof-kicker"><i></i>Field notes · press proof</span>
+              <span class="proof-reg">
+                <svg viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+                  <g class="reg-echo"><circle cx="22" cy="22" r="10"/><path d="M22 4v9M22 31v9M4 22h9M31 22h9"/></g>
+                  <g class="reg-ink"><circle cx="22" cy="22" r="10"/><path d="M22 4v9M22 31v9M4 22h9M31 22h9"/></g>
+                </svg>
+              </span>
+              <span class="proof-loc">Bengaluru · 12.97°N 77.59°E</span>
+            </div>
 
-        <div class="proof-stamp">
-          <b>Ship it</b>
-          <small>off the press</small>
+            <div class="proof-name">
+              <span class="proof-plate proof-plate--ink">HARSH<br><em>Aghera</em><b>.</b></span>
+              <span class="proof-plate proof-plate--echo">HARSH<br><em>Aghera</em><b>.</b></span>
+            </div>
+            <span class="proof-note">still warm<br>from the press<svg viewBox="0 0 44 24" aria-hidden="true" focusable="false"><path d="M41 3C29 2 15 7 6 19M6 19l9-2.6M6 19l1.2-9"/></svg></span>
+
+            <div class="proof-bottom">
+              <div class="proof-status">
+                <span class="proof-state" data-proof-state>Feeding the sheet</span>
+                <span class="preloader-count">0%</span>
+              </div>
+              <div class="preloader-bar"><span></span></div>
+              <div class="proof-foot">
+                <span class="proof-swatches">
+                  <i style="--c:#14130f"></i><i style="--c:#ff4a1c"></i><i style="--c:#d8f24b"></i><i style="--c:#1f3bff"></i><i style="--c:#f2ecdf"></i>
+                </span>
+                <span class="proof-foot-label">Printed live in your browser</span>
+              </div>
+            </div>
+
+            <div class="proof-stamp">
+              <b>Ship it</b>
+              <small>off the press</small>
+            </div>
+          </div>
+          <span class="press-edge" aria-hidden="true"></span>
         </div>
       </div>
     </div>
@@ -1262,6 +1279,91 @@ Every line here is fictional — written for this drill.</code></pre>
           </div>
         </div>
 
+        <!-- interactive: résumé press -->
+        <div class="resume-press rpress" id="resume-press" data-rpress data-reveal>
+          <div class="rpress-top">
+            <div>
+              <span class="translator-kicker translator-kicker--ink"><i></i> Interactive · Résumé press</span>
+              <h3 class="rpress-title">One page. <em>Fresh off the press.</em></h3>
+            </div>
+            <p class="rpress-note"><strong>A tiny press, not a real printer.</strong> It prints a preview right here, then hands you the actual one-page PDF to download or print.</p>
+          </div>
+          <div class="rpress-grid">
+            <div class="rpress-stage" data-rpress-stage aria-hidden="true">
+              <div class="rpress-machine">
+                <div class="rpress-machine-top">
+                  <span class="rpress-brand"><i></i>HA Press · No. 01</span>
+                  <span class="rpress-gauge"><i></i><b data-rpress-machine-state>Idle</b></span>
+                </div>
+                <div class="rpress-window">
+                  <span class="rpress-rail"></span>
+                  <i class="rpress-head" data-rpress-head></i>
+                  <span class="rpress-vents"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+                </div>
+                <div class="rpress-rollers">
+                  <span class="rpress-roller"></span>
+                  <span class="rpress-slot"><i></i></span>
+                </div>
+              </div>
+              <div class="rpress-feed">
+                <div class="rpress-sheet" data-rpress-sheet>
+                  <div class="rpress-sheet-head">
+                    <div><b>Harsh Aghera</b><span>B.Tech CSE · Bengaluru, India</span></div>
+                    <i>Résumé · 01</i>
+                  </div>
+                  <p class="rpress-contact">agheraharsh2@gmail.com · github.com/Harshaghera111 · linkedin.com/in/harshaghera</p>
+                  <div class="rpress-sec">
+                    <span class="rpress-sec-title">Summary</span>
+                    <p class="rpress-line">Computer Science undergrad with strong Java and DSA fundamentals, seeking an SDE / backend internship. Builds backend and full-stack projects with Node.js, Express, REST APIs and SQLite.</p>
+                  </div>
+                  <div class="rpress-sec">
+                    <span class="rpress-sec-title">Education</span>
+                    <p class="rpress-line"><b>B.Tech — Computer Science Engineering</b> · Dayananda Sagar University, Bengaluru <span>2025 – 2028 · CGPA 9.12 / 10</span></p>
+                    <p class="rpress-line"><b>Diploma — Computer Science</b> · Sanjay Ghodawat Polytechnic, Atigre <span>2022 – 2025</span></p>
+                  </div>
+                  <div class="rpress-sec">
+                    <span class="rpress-sec-title">Technical skills</span>
+                    <p class="rpress-line"><b>Languages:</b> Java, Python, C, SQL, JavaScript, TypeScript</p>
+                    <p class="rpress-line"><b>Backend:</b> Node.js, Express.js, REST APIs, JWT/OTP auth, SQLite, Firebase Firestore</p>
+                    <p class="rpress-line"><b>Frontend, AI &amp; GPU:</b> React.js, Scikit-learn, Pandas, CUDA C/C++, LLM APIs (Gemini, Groq)</p>
+                  </div>
+                  <div class="rpress-sec">
+                    <span class="rpress-sec-title">Selected projects</span>
+                    <p class="rpress-line"><b>Passmate</b> — hostel gate-pass system with JWT/OTP auth, QR exit passes and audit trails.</p>
+                    <p class="rpress-line"><b>PrepFlow AI</b> — interview prep with Gemini questions and Groq LLaMA 3.1 grading.</p>
+                    <p class="rpress-line"><b>DeliverIQ</b> — delivery-time model: MAE 3.15 min, R² 0.823 on 41,944 records.</p>
+                    <p class="rpress-line"><b>CUDA N-body</b> — 10,000 bodies × 100 steps: 0.177 s GPU vs 140.38 s CPU (≈ 793×).</p>
+                  </div>
+                  <div class="rpress-sec">
+                    <span class="rpress-sec-title">Honours &amp; activities</span>
+                    <p class="rpress-line">Top 10 — PromptWars AI Hackathon (360 participants) · Student Representative — Indiaspora Global AI Summit 2026 · 100+ LeetCode problems · AWS Academy Cloud Foundations.</p>
+                  </div>
+                  <div class="rpress-sheet-foot"><span>One page · PDF</span><b>Ready to ship</b></div>
+                  <span class="rpress-sheet-stamp">Fresh off the press</span>
+                </div>
+                <span class="rpress-beam" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="rpress-panel">
+              <div class="rpress-status-wrap">
+                <span class="rpress-step">Press status</span>
+                <p class="rpress-status" data-rpress-status>Blank sheet loaded. Send it to the press when ready.</p>
+                <div class="rpress-meter" aria-hidden="true"><span></span></div>
+                <div class="rpress-meter-foot" aria-hidden="true"><span data-rpress-phase>Press idle</span><b data-rpress-count>0%</b></div>
+                <p class="sr-only" role="status" aria-live="polite" data-rpress-live></p>
+              </div>
+              <div class="rpress-actions">
+                <button class="btn btn-ink rpress-go" type="button" data-rpress-go><svg class="icon"><use href="#i-print"/></svg><span data-rpress-go-label>Print my résumé</span></button>
+                <div class="rpress-handout" data-rpress-handout>
+                  <a class="btn btn-outline-ink" href="assets/Harsh_Aghera_Resume.pdf" download="Harsh_Aghera_Resume.pdf" data-rpress-download><svg class="icon"><use href="#i-arrow-down"/></svg> Download PDF</a>
+                  <a class="btn btn-outline-ink" href="assets/Harsh_Aghera_Resume.pdf" target="_blank" rel="noopener" data-rpress-print><svg class="icon"><use href="#i-arrow-ur"/></svg> Open PDF to print</a>
+                </div>
+              </div>
+              <p class="rpress-fine">No network, no fake printer — the preview is drawn in your browser from the same facts as the real one-page PDF. “Open PDF to print” opens it in a new tab; print or save it from your PDF viewer.</p>
+            </div>
+          </div>
+        </div>
+
         <div class="contact-meta">
           <div class="contact-meta-item" data-reveal><span class="cm-label">Base</span><span class="cm-value">Bengaluru, India</span></div>
           <div class="contact-meta-item" data-reveal style="--d:.08s"><span class="cm-label">Local time</span><span class="cm-value"><time id="ist-time">--:--</time> IST</span></div>
@@ -1399,6 +1501,7 @@ Every line here is fictional — written for this drill.</code></pre>
         <li role="presentation"><a class="console-item" id="console-opt-8" role="option" aria-selected="false" href="#demo-eta" data-console-item data-console-type="demo" data-console-keywords="deliveriq eta demo delivery scooter traffic rain estimate"><span class="ci-title">ETA lab <small>Move sliders, watch the scooter &amp; ETA</small></span><span class="ci-kind">Play</span></a></li>
         <li role="presentation"><a class="console-item" id="console-opt-9" role="option" aria-selected="false" href="#demo-cuda" data-console-item data-console-type="demo" data-console-keywords="cuda nbody n-body gpu race demo benchmark particles worker run it yourself your device"><span class="ci-title">Race the GPU <small>CPU vs GPU + run N-body on your device</small></span><span class="ci-kind">Play</span></a></li>
         <li role="presentation"><a class="console-item" id="console-opt-17" role="option" aria-selected="false" href="#incident-room" data-console-item data-console-type="scroll" data-console-keywords="incident room on-call drill debug logs passmate 9:05 gate pass root cause post-mortem fires"><span class="ci-title">Incident Room <small>Playable on-call drill · 9:05 PM gate pass</small></span><span class="ci-kind">Play</span></a></li>
+        <li role="presentation"><a class="console-item" id="console-opt-18" role="option" aria-selected="false" href="#resume-press" data-console-item data-console-type="demo" data-console-keywords="resume résumé press printer print download cv pdf one page"><span class="ci-title">Résumé press <small>Print the one-page résumé, then download or print</small></span><span class="ci-kind">Play</span></a></li>
         <li role="presentation"><a class="console-item" id="console-opt-10" role="option" aria-selected="false" href="#brief-builder" data-console-item data-console-type="brief" data-console-keywords="hire ship brief builder email draft contact message"><span class="ci-title">Draft a brief <small>Build a short email without a blank page</small></span><span class="ci-kind">Write</span></a></li>
         <li class="console-group" role="presentation">Actions</li>
         <li role="presentation"><button class="console-item" id="console-opt-11" type="button" role="option" aria-selected="false" data-console-item data-console-type="copy" data-console-keywords="copy email gmail address clipboard"><span class="ci-title">Copy email <small>agheraharsh2@gmail.com</small></span><span class="ci-kind">Copy</span></button></li>

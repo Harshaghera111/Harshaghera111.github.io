@@ -904,6 +904,159 @@
   }
 
   /* ==========================================================
+     3B. RÉSUMÉ PRESS — a tiny press that prints the one-page résumé
+     ========================================================== */
+  const rpress = $('[data-rpress]');
+  if (rpress) {
+    const PRINT_MS = 3200;
+    const clamp01 = (v) => Math.min(1, Math.max(0, v));
+    const stage = $('[data-rpress-stage]', rpress);
+    const goBtn = $('[data-rpress-go]', rpress);
+    const goLabel = $('[data-rpress-go-label]', rpress);
+    const statusEl = $('[data-rpress-status]', rpress);
+    const phaseEl = $('[data-rpress-phase]', rpress);
+    const countEl = $('[data-rpress-count]', rpress);
+    const liveEl = $('[data-rpress-live]', rpress);
+    const machineState = $('[data-rpress-machine-state]', rpress);
+    const lines = $$('.rpress-line', rpress);
+    const LINE_COUNT = lines.length || 11;
+    const handoutLinks = $$('[data-rpress-handout] a', rpress);
+    let printing = false;
+    let printed = false;
+    let printRaf = 0;
+
+    function lockHandout(locked) {
+      handoutLinks.forEach((a) => {
+        a.classList.toggle('is-locked', locked);
+        if (locked) {
+          a.setAttribute('aria-disabled', 'true');
+          a.setAttribute('tabindex', '-1');
+        } else {
+          a.removeAttribute('aria-disabled');
+          a.removeAttribute('tabindex');
+        }
+      });
+    }
+
+    function setGoBusy(busy) {
+      if (!goBtn) return;
+      goBtn.classList.toggle('is-printing', busy);
+      if (busy) {
+        goBtn.setAttribute('aria-disabled', 'true');
+        goBtn.setAttribute('aria-busy', 'true');
+      } else {
+        goBtn.removeAttribute('aria-disabled');
+        goBtn.removeAttribute('aria-busy');
+      }
+    }
+
+    function setProgress(p) {
+      const value = clamp01(p);
+      rpress.style.setProperty('--p', value.toFixed(4));
+      const inked = Math.floor(value * LINE_COUNT + 0.0001);
+      lines.forEach((line, i) => line.classList.toggle('is-inked', i < inked || value >= 1));
+      if (countEl) countEl.textContent = Math.round(value * 100) + '%';
+    }
+
+    function finishPress() {
+      if (!printing) return;
+      printing = false;
+      printed = true;
+      rpress.classList.remove('is-printing');
+      rpress.classList.add('is-done');
+      setProgress(1);
+      lines.forEach((line) => line.classList.add('is-inked'));
+      if (statusEl) statusEl.textContent = 'Fresh off the press — the sheet is ready. Download the real PDF, or open it in a new tab to print.';
+      if (phaseEl) phaseEl.textContent = 'Off the press';
+      if (machineState) machineState.textContent = 'Done';
+      if (goLabel) goLabel.textContent = 'Print it again';
+      setGoBusy(false);
+      lockHandout(false);
+      if (liveEl) liveEl.textContent = 'Résumé printed. Download PDF and Open PDF to print are ready.';
+      playSound('ding');
+    }
+
+    function startPress() {
+      if (printing) return;
+      window.cancelAnimationFrame(printRaf);
+      printed = false;
+      printing = true;
+      rpress.classList.remove('is-done');
+      rpress.classList.add('is-printing');
+      lockHandout(true);
+      lines.forEach((line) => line.classList.remove('is-inked'));
+      setProgress(0);
+      if (stage) stage.style.setProperty('--head', '5%');
+      if (statusEl) statusEl.textContent = 'Feeding the sheet…';
+      if (phaseEl) phaseEl.textContent = 'Feeding';
+      if (machineState) machineState.textContent = 'Printing';
+      if (goLabel) goLabel.textContent = 'Printing…';
+      if (liveEl) liveEl.textContent = 'Printing your résumé.';
+      setGoBusy(true);
+      playSound('paper');
+
+      if (isReduced()) {
+        // reduced motion: skip the feed, pop the finished sheet straight out
+        setProgress(1);
+        finishPress();
+        return;
+      }
+
+      const start = performance.now();
+      const passes = 7;
+      const frame = (now) => {
+        if (!printing) return;
+        const t = Math.min(1, (now - start) / PRINT_MS);
+        const feed = Math.min(1, t / 0.94);
+
+        // the print head scans back and forth like a real carriage
+        const cycle = t * passes;
+        const leg = Math.floor(cycle);
+        const frac = cycle - leg;
+        const scan = leg % 2 ? 1 - frac : frac;
+        if (stage) stage.style.setProperty('--head', (5 + scan * 90).toFixed(1) + '%');
+
+        if (t < 0.08) {
+          if (statusEl) statusEl.textContent = 'Feeding the sheet…';
+          if (phaseEl) phaseEl.textContent = 'Feeding';
+        } else if (t < 0.94) {
+          setProgress(feed);
+          const lineNo = Math.min(LINE_COUNT, Math.max(1, Math.ceil(feed * LINE_COUNT)));
+          if (statusEl) statusEl.textContent = `Laying down ink — line ${lineNo} of ${LINE_COUNT}.`;
+          if (phaseEl) phaseEl.textContent = 'Printing';
+        } else {
+          setProgress(1);
+          if (statusEl) statusEl.textContent = 'Checking the sheet…';
+          if (phaseEl) phaseEl.textContent = 'Checking';
+        }
+
+        if (t < 1) {
+          printRaf = requestAnimationFrame(frame);
+        } else {
+          finishPress();
+        }
+      };
+      printRaf = requestAnimationFrame(frame);
+    }
+
+    handoutLinks.forEach((a) => {
+      a.addEventListener('click', (e) => {
+        if (printed) return;
+        e.preventDefault();
+        if (liveEl) liveEl.textContent = 'Print the résumé first, then download or open the PDF.';
+        if (goBtn) goBtn.focus({ preventScroll: true });
+      });
+    });
+
+    if (goBtn) goBtn.addEventListener('click', startPress);
+
+    // initial state: blank sheet, handout links locked until the press runs
+    setProgress(0);
+    lockHandout(true);
+    setGoBusy(false);
+  }
+
+  /* ==========================================================
      4. FIELD CONSOLE — accessible command palette
      ========================================================== */
   const consoleInput = $('#console-input');
@@ -948,6 +1101,7 @@
     { re: /\bwhat does run it yourself do\b|\bhow does the (run it yourself|n[- ]body) (bench|benchmark|button) work\b|\bwhat('s| is) run it yourself\b/, a: '“Run it yourself” runs a real N-body simulation on your device — N = 1,000, 40 steps, direct O(N²) in a Web Worker. The result compares normalised throughput against the CUDA kernel’s ≈ 28.25B pair-interactions/s. It is deliberately not a like-for-like race: the GPU reference is native C++ at N = 10,000 on an RTX 5050.', m: 'Run it yourself · N-body on device' },
     { re: /\bhow do i (turn on|enable|toggle|turn off|mute) (the )?sounds?\b|\bwhat does the sound (toggle|button) do\b/, a: 'The SOUNDS button in the header toggles small synthesised Web Audio clicks and stamps — no audio files, no network. It starts off by default, and your choice is remembered in this browser.', m: 'Tactile sound · off by default' },
     { re: /\bhow do i (print|save|download) (the )?(field )?dossier\b|\bwhat('s| is) the field dossier\b|\bprint (this|the) (page|site|portfolio|dossier)\b/, a: 'Hit “Print dossier” in the footer (or Ctrl/Cmd + P). A print stylesheet strips the chrome and the interactive demos and lays the site out as an A4 field dossier — cover, projects, timeline.', m: 'Field dossier · print layout' },
+    { re: /\bwhat does the r[eé]sum[eé] press do\b|\bhow does the r[eé]sum[eé] press work\b|\bwhat('s| is) the r[eé]sum[eé] press\b|\bhow do i print (your|the) r[eé]sum[eé]\b/, a: 'The Résumé press in Contact prints a miniature copy of my one-page résumé line by line, right in your browser. Once the sheet pops out, “Download PDF” saves the real PDF (assets/Harsh_Aghera_Resume.pdf) and “Open PDF to print” opens it in a new tab so you can print or save it from your PDF viewer. Nothing is sent anywhere and no physical printer is needed.', m: 'Résumé press · one-page PDF' },
   ];
 
   function renderConsoleGuide(query) {

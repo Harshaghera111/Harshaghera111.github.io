@@ -31,26 +31,45 @@
     html.classList.add('is-loaded');
     if (preloader) {
       preloader.classList.add('is-done');
-      window.setTimeout(() => preloader.remove(), 1100);
+      window.setTimeout(() => preloader.remove(), 1250);
     }
   }
 
   if (preloader && !isReduced()) {
-    // Press-proof choreography: the plates slide into registration
-    // (--mis 1.4 → 0.2) while the proof is "printed", then a stamp lands.
+    // The press at work: the print head scans the rail (--head), the proof
+    // sheet feeds out of the rollers (--feed), the ink + orange plates slide
+    // into registration (--mis 1.4 → 0.2), then a stamp lands at 100%.
     const start = performance.now();
-    const duration = 900;
-    const phases = ['Inking the plates', 'Pulling the proof', 'Checking registration', 'Off the press'];
+    const duration = 2100;
+    const phases = ['Feeding the sheet', 'Laying down ink', 'Checking registration', 'Off the press'];
     let lastPhase = -1;
     const tick = (now) => {
       if (loaderDone) return;
       const t = clamp((now - start) / duration, 0, 1);
-      const eased = 1 - Math.pow(1 - t, 3);
+      const eased = 1 - Math.pow(1 - t, 2);
       const pct = Math.round(eased * 100);
       if (loaderCount) loaderCount.textContent = pct + '%';
       if (loaderBar) loaderBar.style.transform = `scaleX(${eased})`;
-      preloader.style.setProperty('--mis', (1.4 - eased * 1.2).toFixed(3));
-      const phase = t < 0.34 ? 0 : t < 0.68 ? 1 : t < 1 ? 2 : 3;
+
+      // paper feeds steadily over most of the run, easing at both ends
+      const feedRaw = clamp((t - 0.015) / 0.885, 0, 1);
+      const feed = feedRaw * feedRaw * (3 - 2 * feedRaw);
+      preloader.style.setProperty('--feed', feed.toFixed(4));
+      preloader.style.setProperty('--edge', (-18 + feed * 136).toFixed(2) + '%');
+
+      // registration settles by 90%
+      const mis = clamp(1.4 - (t / 0.9) * 1.2, 0.2, 1.4);
+      preloader.style.setProperty('--mis', mis.toFixed(3));
+
+      // carriage scans back and forth like a print head laying down lines
+      const passes = 9;
+      const cycle = t * passes;
+      const leg = Math.floor(cycle);
+      const frac = cycle - leg;
+      const scan = leg % 2 ? 1 - frac : frac;
+      preloader.style.setProperty('--head', (5 + scan * 90).toFixed(1) + '%');
+
+      const phase = t < 0.08 ? 0 : t < 0.9 ? 1 : t < 0.995 ? 2 : 3;
       if (phase !== lastPhase) {
         lastPhase = phase;
         if (loaderState) loaderState.textContent = phases[phase];
@@ -58,8 +77,10 @@
       if (t < 1) {
         requestAnimationFrame(tick);
       } else {
+        preloader.style.setProperty('--feed', '1');
+        preloader.style.setProperty('--edge', '118%');
         preloader.classList.add('is-ready');
-        window.setTimeout(finishLoading, 280);
+        window.setTimeout(finishLoading, 240);
       }
     };
     requestAnimationFrame(tick);

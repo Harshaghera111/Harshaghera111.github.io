@@ -150,19 +150,22 @@ html.has-cursor .cursor-dot, html.has-cursor .cursor-ring { opacity: 1; }
   will-change: transform;
 }
 
-/* ---------- preloader · a fresh press proof ----------
-   A cream proof sheet sits on a dark press bed. Two ink plates
-   (ink + orange) slide into registration as it loads, the counter
-   counts up, and a "Ship it" stamp lands before the torn sheet is
-   pulled up to reveal the page. */
+/* ---------- preloader · the press at work ----------
+   A dark little press feeds a cream proof sheet out of its rollers
+   while a print-head carriage scans the rail. Paper emergence
+   (--feed), plate registration (--mis) and the scanning head (--head)
+   are driven in script.js; a "Ship it" stamp lands at 100%, then the
+   whole press lifts away on a torn edge to reveal the page. */
 .preloader { display: none; }
 .js .preloader {
   --mis: 1.4;
+  --feed: 0;
+  --head: 5%;
   position: fixed; inset: 0; z-index: 10000;
   display: grid; place-items: center;
   padding: 24px;
   background: #100f0c; color: var(--ink);
-  transition: transform .9s var(--ease-io), visibility 0s linear .9s;
+  transition: transform 1s cubic-bezier(.76, 0, .24, 1), visibility 0s linear 1s;
   will-change: transform;
 }
 .js .preloader::before {
@@ -193,6 +196,88 @@ html.has-cursor .cursor-dot, html.has-cursor .cursor-ring { opacity: 1; }
 .proof-crop--bl { bottom: -21px; left: -21px; }
 .proof-crop--br { bottom: -21px; right: -21px; }
 
+/* the press rig: brand strip, scanning rail + print head, rollers, slot */
+.press { position: relative; }
+.press-rig {
+  position: relative; z-index: 4;
+  padding: 10px 14px 8px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 38%),
+    linear-gradient(180deg, #2c2a24 0%, #1a1915 65%, #11100d 100%);
+  border: 1px solid #3c372d; border-bottom-color: #070706;
+  border-radius: 16px 16px 6px 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 10px 0 #090908, 0 22px 36px rgba(0, 0, 0, .36);
+  color: var(--cream);
+}
+.press-rig-top {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-mono); font-size: clamp(6.5px, 1vw, 7.5px); font-weight: 600;
+  letter-spacing: .13em; text-transform: uppercase; line-height: 1;
+}
+.press-brand { display: inline-flex; align-items: center; gap: 6px; color: rgba(245, 240, 228, .78); white-space: nowrap; }
+.press-brand i { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); box-shadow: 0 0 0 3px rgba(255, 74, 28, .16); animation: proofBlink .7s ease-in-out infinite; }
+.press-rail {
+  position: relative; flex: 1 1 auto; height: 16px; min-width: 46px;
+  border-radius: 5px; background: #0d0c0a;
+  border: 1px solid rgba(245, 240, 228, .12);
+  box-shadow: inset 0 2px 4px #000;
+}
+.press-rail::before {
+  content: ""; position: absolute; left: 6px; right: 6px; top: 50%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(245, 240, 228, .38) 12%, rgba(245, 240, 228, .38) 88%, transparent);
+}
+.press-head {
+  position: absolute; top: 50%; left: var(--head, 5%);
+  width: clamp(20px, 4.2vw, 27px); height: 11px; border-radius: 3px;
+  background: linear-gradient(180deg, #ff7a52, var(--orange));
+  box-shadow: 0 0 10px rgba(255, 74, 28, .55), inset 0 1px 0 rgba(255, 255, 255, .35);
+  transform: translate(-50%, -50%); will-change: left;
+}
+.press-head::before, .press-head::after { content: ""; position: absolute; top: 3px; width: 3px; height: 5px; border-radius: 1px; background: #2a0d05; opacity: .55; }
+.press-head::before { left: 5px; }
+.press-head::after { right: 5px; }
+.press-sheet-tag { color: rgba(245, 240, 228, .45); white-space: nowrap; }
+.press-rollers { display: grid; gap: 5px; margin-top: 8px; }
+.press-roller {
+  display: block; height: 9px; border-radius: 999px;
+  background-image:
+    repeating-linear-gradient(90deg, #565043 0 5px, #201e19 5px 10px),
+    linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, .55));
+  background-size: 10px 100%, 100% 100%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .1);
+  animation: pressRoll .42s linear infinite;
+}
+.press-roller--b { height: 6px; opacity: .8; animation-duration: .5s; }
+.press-slot {
+  position: relative; display: block; height: 5px; border-radius: 999px; overflow: hidden;
+  background: #040403; box-shadow: inset 0 2px 4px #000, 0 1px 0 rgba(255, 255, 255, .08);
+}
+.press-slot i {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 74, 28, .8) 35%, rgba(255, 196, 160, .95) 50%, rgba(255, 74, 28, .8) 65%, transparent);
+  transform: translateX(-100%); animation: pressSlot 1.35s linear infinite;
+}
+.press-feed { position: relative; z-index: 1; margin-top: -5px; }
+
+/* the glowing print line sits at the bottom edge of the emerging sheet */
+.press-edge {
+  position: absolute; left: -8px; right: -8px; z-index: 5;
+  top: var(--edge, -18%);
+  height: 3px; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--orange) 0 10px, #ffd1bd 10px 14px, var(--orange) 14px 24px, transparent 24px 28px);
+  filter: drop-shadow(0 0 7px rgba(255, 74, 28, .95));
+  transform: translateY(-2px);
+  transition: opacity .18s ease;
+}
+.press-edge::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -7px; height: 18px;
+  background: linear-gradient(180deg, transparent, rgba(255, 74, 28, .22));
+}
+.preloader.is-ready .press-edge { opacity: 0; }
+.preloader.is-ready .press-roller,
+.preloader.is-ready .press-slot i { animation-play-state: paused; }
+.preloader.is-ready .press-slot i { opacity: .35; }
+
 .proof {
   position: relative;
   padding: clamp(16px, 3.4vw, 30px) clamp(16px, 3.6vw, 32px) clamp(16px, 3vw, 26px);
@@ -202,12 +287,12 @@ html.has-cursor .cursor-dot, html.has-cursor .cursor-ring { opacity: 1; }
   border: 1px solid rgba(20, 19, 15, .85);
   border-radius: 4px;
   box-shadow: 9px 9px 0 var(--orange), 0 34px 80px rgba(0, 0, 0, .5);
-  rotate: -1.3deg;
-  transition: transform .9s var(--ease-io);
-  will-change: transform;
+  clip-path: inset(-18% -18% calc(118% - var(--feed, 0) * 136%) -18%);
+  transition: transform .45s var(--ease), clip-path .1s linear;
+  will-change: clip-path, transform;
 }
-.preloader.is-done .proof { transform: translateY(34px) rotate(2.2deg); }
-.preloader.is-ready .proof { animation: proofThud .3s var(--ease) .04s; }
+.preloader.is-ready .proof { transform: rotate(-1.2deg); animation: proofThud .3s var(--ease) .04s; }
+.preloader.is-done .proof { transform: translateY(34px) rotate(2.2deg); transition: transform .9s var(--ease-io); }
 
 .proof-top {
   display: flex; align-items: center; gap: 10px;
@@ -282,6 +367,8 @@ html.has-cursor .cursor-dot, html.has-cursor .cursor-ring { opacity: 1; }
 .preloader.is-ready .proof-stamp { animation: proofStamp .34s cubic-bezier(.2, 1.5, .42, 1) both; }
 
 @keyframes proofBlink { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@keyframes pressRoll { to { background-position: 10px 0, 0 0; } }
+@keyframes pressSlot { to { transform: translateX(100%); } }
 @keyframes proofThud { 0% { translate: 0 -3px; } 35% { translate: 0 3px; } 100% { translate: 0 0; } }
 @keyframes proofStamp {
   0% { opacity: 0; transform: rotate(-17deg) scale(1.7); }
@@ -289,6 +376,18 @@ html.has-cursor .cursor-dot, html.has-cursor .cursor-ring { opacity: 1; }
   100% { opacity: .92; transform: rotate(-8deg) scale(1); }
 }
 
+/* short viewports (landscape phones): keep the whole press on screen */
+@media (max-height: 520px) {
+  .js .preloader { padding: 10px 24px; }
+  .press-rig { padding: 6px 12px 5px; }
+  .press-rollers { margin-top: 5px; gap: 4px; }
+  .press-rail { height: 13px; }
+  .proof { padding-top: 12px; padding-bottom: 11px; }
+  .proof-note { display: none; }
+  .proof-name { margin-top: 8px; }
+  .proof-bottom { margin-top: 8px; }
+  .proof-plate { font-size: clamp(2.2rem, min(10.5vw, 13.6vh), 6.2rem); }
+}
 @media (max-width: 639px) {
   .proof-loc { display: none; }
   .proof-foot-label { display: none; }

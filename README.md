@@ -26,22 +26,22 @@ Deploy by uploading the whole `portfolio` folder to GitHub Pages, Netlify, Verce
 | File | Purpose |
 | --- | --- |
 | `index.html` | All page markup, inline SVG icon sprite and project artwork |
-| `css/base.css` | Design tokens, reset, header/nav, hero, field-pass card, ticker, press-proof preloader, cursor |
+| `css/base.css` | Design tokens, reset, header/nav, hero, field-pass card, ticker, the press preloader, cursor |
 | `css/sections.css` | Mission, stats, work deck, four project illustrations, torn edges |
 | `css/sections-b.css` | Toolkit bento, journey timeline, field wins, contact, footer, toast |
 | `css/motion.css` | Reveal animations, responsive breakpoints, reduced-motion support |
 | `css/fieldkit.css` | Field kit part 1: pass flip + passport, translator desk, receipts toggle, demo shells |
-| `css/fieldkit-b.css` | Field kit part 2 + the wow batch: brief builder, field-note dialog, field console & Field Guide, sound toggle, print dossier, tear-off pass, Wire it up, N-body bench, Incident Room, mobile + reduced-motion tweaks |
+| `css/fieldkit-b.css` | Field kit part 2 + the wow batch: brief builder, field-note dialog, field console & Field Guide, sound toggle, print dossier, tear-off pass, Wire it up, N-body bench, Incident Room, Résumé press, mobile + reduced-motion tweaks |
 | `script.js` | Preloader, cursor, role rotator, reveals, counters, sticky deck, tilt, marquee, N-body canvas, copy email, IST clock |
 | `js/fieldkit.js` | Translator, Warden's desk, mock viva, ETA lab, GPU race, toolkit receipts |
-| `js/fieldkit-b.js` | Pass flip, field passport + stamps, field-note dialog, brief builder, field console & Field Guide, sound synth, tear-off pass, Wire it up, N-body bench, Incident Room |
+| `js/fieldkit-b.js` | Pass flip, field passport + stamps, field-note dialog, brief builder, field console & Field Guide, sound synth, tear-off pass, Wire it up, N-body bench, Incident Room, Résumé press |
 | `js/nbody-worker.js` | Web Worker that runs the in-browser N-body micro-benchmark (seeded, deterministic) |
 | `assets/favicon.svg` | Favicon |
-| `assets/Harsh_Aghera_Resume.pdf` | Résumé linked from the hero |
+| `assets/Harsh_Aghera_Resume.pdf` | One-page résumé PDF (hero link, Résumé press download/print, console) |
 
 ## Sections
 
-- **Opening** — a press-proof preloader: a cream proof sheet on a dark press bed, with an ink plate and a vermilion plate sliding into registration while the counter runs, then a **Ship it** stamp lands before the sheet lifts away. Skipped under `prefers-reduced-motion` and with JS off.
+- **Opening** — the press at work: a small dark press rig (brand strip, rail with a scanning print head, spinning rollers, output slot) feeds a cream proof sheet out of the rollers, laying down ink while the register target settles and the counter runs to 100%. A **Ship it** stamp lands, then the whole press lifts away on a torn edge to reveal the page. The print takes ~2.1 s, with a short hold and a 4.5 s safety cut-off; skipped under `prefers-reduced-motion` and with JS off.
 - **Hero** — "HARSH / Aghera.", rotating role strip, field-pass card, quick links.
 - **About** — dictionary definition of a forward-deployed engineer, three working-principle cards.
 - **By the numbers** — animated counters (CGPA, projects, LeetCode, CUDA speedup).
@@ -49,7 +49,7 @@ Deploy by uploading the whole `portfolio` folder to GitHub Pages, Netlify, Verce
 - **Toolkit** — scrolling marquees and a bento grid of languages, backend, frontend, data/AI, tools and currently-learning items.
 - **On-Call Drill** — **The 9:05 PM Incident Room**, a playable on-call incident on the Passmate stack: read the logs, name the root cause, pick the fix and file a post-mortem.
 - **Journey** — education and training timeline plus "Field wins" (PromptWars, Indiaspora Global AI Summit, LeetCode, AWS).
-- **Contact** — email with copy button, socials, location and local IST clock, plus a **Brief Builder** that drafts a short email locally and opens it in your mail app.
+- **Contact** — email with copy button, socials, location and local IST clock, a **Brief Builder** that drafts a short email locally and opens it in your mail app, and a **Résumé press** that prints a miniature preview of the one-page résumé and then unlocks the real PDF to download or print.
 
 ## The field kit
 
@@ -69,10 +69,11 @@ Deploy by uploading the whole `portfolio` folder to GitHub Pages, Netlify, Verce
 - **Wire it up** — each project card's **Wire it up** button swaps the miniature demo for a hand-drawn map of what was actually built; every node is clickable and explains its layer.
 - **Run it yourself (N-body bench)** — inside the CUDA demo, run a real N = 1,000 × 40-step direct O(N²) simulation in a Web Worker on your own device and compare normalised throughput with the CUDA kernel's ≈ 28.25B pair-interactions/s. Explicitly *not a like-for-like race*; fixed seed, `performance.now()` timing.
 - **The 9:05 PM Incident Room** — a fictional, local-only on-call drill on the Passmate stack: five evidence cards (app, API, SQLite, auth, gate scanner) unlock the diagnosis after three opens; pick the root cause and the fix, write or draft a one-line post-mortem, file the report with a RESOLVED stamp and a drill score, copy it, or run the drill again.
+- **Résumé press** — a miniature printing press in Contact: press **Print my résumé** and the head scans the rail while a mini one-page sheet feeds out and inks line by line (~3.2 s), then pops off the machine with a **Fresh off the press** stamp. Only when it's done do **Download PDF** (saves the real `Harsh_Aghera_Resume.pdf`) and **Open PDF to print** (opens the PDF in a new tab to print/save from your viewer) unlock. **Print it again** re-runs the press; the preview facts match the real PDF.
 
 ### Demo honesty
 
-Every interactive piece runs entirely in the browser with deterministic, hand-written logic — there are no API calls, no AI requests and no network calls. The Warden's desk, mock viva, ETA lab and GPU race are labelled as playable demos that illustrate the real projects' behaviour; the actual stacks (Passmate's REST API + SQLite, PrepFlow's Gemini questions + Groq LLaMA 3.1 grading, DeliverIQ's model trained on 41,944 orders, the CUDA N-body code) are described separately in the project copy, and **Wire it up** shows those stacks layer by layer. The ETA lab is a simple estimate (base 24 km/h, rain ×1.18, 40-minute promise), not the trained model. The **Run it yourself** bench is a real JS N-body run, but its ratio against CUDA compares normalised throughput, not the same N, step count or hardware; the GPU reference numbers (N = 10,000, 100 steps, 0.177 s kernel time on an RTX 5050) are Harsh's own measurements. The **9:05 PM Incident Room** uses fictional logs and a fictional student on Passmate's real stack; no real users, no network. The Brief Builder only composes a `mailto:` draft — nothing is sent from the page.
+Every interactive piece runs entirely in the browser with deterministic, hand-written logic — there are no API calls, no AI requests and no network calls. The Warden's desk, mock viva, ETA lab and GPU race are labelled as playable demos that illustrate the real projects' behaviour; the actual stacks (Passmate's REST API + SQLite, PrepFlow's Gemini questions + Groq LLaMA 3.1 grading, DeliverIQ's model trained on 41,944 orders, the CUDA N-body code) are described separately in the project copy, and **Wire it up** shows those stacks layer by layer. The ETA lab is a simple estimate (base 24 km/h, rain ×1.18, 40-minute promise), not the trained model. The **Run it yourself** bench is a real JS N-body run, but its ratio against CUDA compares normalised throughput, not the same N, step count or hardware; the GPU reference numbers (N = 10,000, 100 steps, 0.177 s kernel time on an RTX 5050) are Harsh's own measurements. The **9:05 PM Incident Room** uses fictional logs and a fictional student on Passmate's real stack; no real users, no network. The Brief Builder only composes a `mailto:` draft — nothing is sent from the page. The **Résumé press** is a drawn miniature press, not a real printer: its preview is HTML/CSS rendered in the browser from the same facts as the real one-page PDF, and **Download PDF** / **Open PDF to print** simply hand off to the actual PDF file (download, or a new tab where printing happens in your PDF viewer).
 
 ## Editing
 
@@ -88,4 +89,4 @@ Every interactive piece runs entirely in the browser with deterministic, hand-wr
 - Respects `prefers-reduced-motion`; the N-body canvas pauses when off-screen.
 - All animations are CSS/vanilla JS — no libraries, frameworks or trackers. Fonts load from Google Fonts, so the typography needs an internet connection (system fallbacks are defined).
 - The copy-email button falls back to selecting the address if the browser blocks clipboard access.
-- Field kit demos and dialogs are keyboard-accessible (console: arrows, Home/End, Enter, Esc; pass card: Enter/Space; Incident Room: native buttons + live status regions; native `<dialog>` focus handling) and respect `prefers-reduced-motion` (instant GPU race, no pulse/stamp/reveal animations, shorter auto-note delay).
+- Field kit demos and dialogs are keyboard-accessible (console: arrows, Home/End, Enter, Esc; pass card: Enter/Space; Incident Room and Résumé press: native buttons + live status regions; native `<dialog>` focus handling) and respect `prefers-reduced-motion` (instant GPU race and instant résumé print, no pulse/stamp/reveal animations, shorter auto-note delay).
