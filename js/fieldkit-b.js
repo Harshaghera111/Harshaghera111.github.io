@@ -14,18 +14,6 @@
   const root = document.documentElement;
   const EMAIL = 'agheraharsh2@gmail.com';
 
-  /* storage that degrades to in-memory if sessionStorage is blocked */
-  const memoryStore = {};
-  const store = {
-    get(key) {
-      try { return window.sessionStorage.getItem(key); } catch (err) { return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null; }
-    },
-    set(key, value) {
-      memoryStore[key] = value;
-      try { window.sessionStorage.setItem(key, value); } catch (err) { /* memory fallback already set */ }
-    }
-  };
-
   function syncModalLock() {
     root.classList.toggle('modal-open', Boolean(document.querySelector('dialog[open]')));
   }
@@ -352,20 +340,11 @@
   const STAMP_NAMES = { listen: 'Listen', build: 'Build', prove: 'Prove', ship: 'Ship' };
   const PASS_KEY = 'harsh-field-pass-v1';
 
-  let savedPass = {};
-  try {
-    savedPass = JSON.parse(store.get(PASS_KEY) || '{}') || {};
-  } catch (err) {
-    savedPass = {};
-  }
-  const collected = new Set(
-    Array.isArray(savedPass.stamps) ? savedPass.stamps.filter((key) => STAMP_KEYS.includes(key)) : []
-  );
-  let autoNoteShown = Boolean(savedPass.autoNoteShown);
-
-  function persistPass() {
-    store.set(PASS_KEY, JSON.stringify({ stamps: Array.from(collected), autoNoteShown }));
-  }
+  // Every fresh page load starts at 0/4 — stamps live for this visit only.
+  // Clear any pass saved by earlier builds so a reload never restores 4/4.
+  try { window.sessionStorage.removeItem(PASS_KEY); } catch (err) { /* storage blocked — nothing to clear */ }
+  const collected = new Set();
+  let autoNoteShown = false;
 
   const passport = $('[data-passport]');
   const passportPanel = $('#passport-panel');
@@ -691,7 +670,6 @@
   function collectStamp(key) {
     if (!key || collected.has(key)) return;
     collected.add(key);
-    persistPass();
     renderPassport(key);
 
     const count = collected.size;
@@ -699,7 +677,6 @@
       playSound('stamp');
       if (!autoNoteShown) {
         autoNoteShown = true;
-        persistPass();
         window.setTimeout(() => openNote(), isReduced() ? 350 : 1000);
       } else {
         UI.toast('Field Pass complete — Field Note #001 is in your stamp card');
@@ -786,13 +763,8 @@
     }
   }
 
-  /* render initial passport, then auto-open the note if 4/4 was already reached */
+  /* render the passport at its default 0/4 state */
   renderPassport();
-  if (collected.size === STAMP_KEYS.length && !autoNoteShown) {
-    autoNoteShown = true;
-    persistPass();
-    window.setTimeout(() => openNote(), isReduced() ? 350 : 1100);
-  }
 
   /* ==========================================================
      3. BRIEF BUILDER — live composed email draft (nothing sent)

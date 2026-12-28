@@ -121,7 +121,7 @@
 .pass-card.is-complete .pass-foot--back span:first-child { color: var(--blue); font-weight: 700; }
 
 /* ============================================================
-   2. FIELD PASSPORT — persistent stamp tracker
+   2. FIELD PASSPORT — stamp tracker (resets every page load)
    ============================================================ */
 .passport {
   position: fixed; left: clamp(12px, 2vw, 24px); bottom: clamp(12px, 2vw, 22px);

@@ -60,7 +60,7 @@ Deploy by uploading the whole `portfolio` folder to GitHub Pages, Netlify, Verce
 - **ETA lab** — move distance, prep time, weather and load sliders to see a toy delivery estimate and the 40-minute promise.
 - **Race the GPU** — replay the CUDA N-body benchmark: 10,000 bodies, 100 steps, 0.177 s on the GPU vs 140.38 s on the CPU (~793×).
 - **Toolkit receipts** — toggle short notes showing where each tool was actually used.
-- **Field passport** — collect four stamps as you read (About → Listen, Work → Build, Journey → Prove, Contact → Ship). All four unlock **Field Note #001**; stamps persist per browser session via `sessionStorage`.
+- **Field passport** — collect four stamps as you read (About → Listen, Work → Build, Journey → Prove, Contact → Ship). All four unlock **Field Note #001**; stamps live for the current page visit only and every fresh page load (reload included) starts back at 0/4.
 - **Field console** — press `/` or `Ctrl/Cmd+K` (or the footer button) to jump to sections and the Incident Room, start a demo, copy the email, open the stamp card or download the résumé.
 - **Field Guide answers** — type a question into the Field Console ("why FDE", "what's your stack", "what is the incident room", "how do I print the dossier", "sudo"…) and the console answers in its own field-guide card.
 - **Tactile sound** — the header **SOUNDS** toggle synthesises small Web Audio clicks, stamps and dings (no audio files, no network). Off by default; the choice is remembered per browser.
