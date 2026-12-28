@@ -95,6 +95,46 @@
     });
   }
 
+  /* ==========================================================
+     WIRE IT UP — swap a project’s local demo for its real-stack map
+     ========================================================== */
+  $$('[data-wire-toggle]').forEach((btn) => {
+    const project = btn.closest('.project');
+    const art = project ? $('.project-art', project) : null;
+    const panel = art ? $('[data-wire-panel]', art) : null;
+    if (!art || !panel) return;
+    const label = $('[data-wire-label]', btn);
+    const nodes = $$('[data-wire-node]', panel);
+    const detailTitle = $('[data-wire-detail] strong', panel);
+    const detailText = $('[data-wire-detail] p', panel);
+
+    function selectWireNode(node) {
+      nodes.forEach((n) => n.setAttribute('aria-pressed', String(n === node)));
+      if (!node) return;
+      const nameEl = node.querySelector('b');
+      if (detailTitle) detailTitle.textContent = nameEl ? nameEl.textContent : '';
+      if (detailText) detailText.textContent = node.dataset.note || '';
+    }
+
+    nodes.forEach((node) => node.addEventListener('click', () => {
+      selectWireNode(node);
+      playSound('click');
+    }));
+
+    btn.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      art.classList.toggle('is-wired', on);
+      panel.hidden = !on;
+      btn.setAttribute('aria-pressed', String(on));
+      if (label) label.textContent = on ? 'Back to demo' : 'Wire it up';
+      if (on) {
+        playSound('paper');
+        const current = nodes.find((n) => n.getAttribute('aria-pressed') === 'true') || nodes[0];
+        selectWireNode(current);
+      }
+    });
+  });
+
   function selectContents(el) {
     if (!el) return;
     try {
@@ -179,6 +219,8 @@
   const miniCount = $('[data-mini-count]');
   const consoleStampCount = $('[data-console-stamp-count]');
   const consoleNoteRow = $('[data-console-note-row]');
+  const tearButtons = $$('[data-tear-pass]');
+  const tearState = $('[data-tear-state]');
 
   const noteDialog = $('#field-note-dialog');
   const consoleDialog = $('#field-console');
@@ -250,7 +292,227 @@
         : 'Catch all 4 stamps as you explore';
     }
     if (consoleNoteRow) consoleNoteRow.hidden = !complete;
+    tearButtons.forEach((btn) => {
+      btn.disabled = !complete;
+      btn.setAttribute('aria-disabled', String(!complete));
+    });
+    if (tearState) {
+      tearState.textContent = complete
+        ? 'PNG keepsake · 4/4 stamps'
+        : `Locked until 4/4 stamps · ${STAMP_KEYS.length - count} to go`;
+    }
   }
+
+  /* ==========================================================
+     TEAR OFF YOUR PASS — draws a keepsake PNG on a canvas
+     ========================================================== */
+  function roundRectPath(c, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + rr, y);
+    c.arcTo(x + w, y, x + w, y + h, rr);
+    c.arcTo(x + w, y + h, x, y + h, rr);
+    c.arcTo(x, y + h, x, y, rr);
+    c.arcTo(x, y, x + w, y, rr);
+    c.closePath();
+  }
+
+  function drawSpark(c, cx, cy, r, color) {
+    c.save();
+    c.translate(cx, cy);
+    c.fillStyle = color;
+    c.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (Math.PI / 4) * i - Math.PI / 2;
+      const rad = i % 2 === 0 ? r : r * 0.34;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) c.moveTo(px, py); else c.lineTo(px, py);
+    }
+    c.closePath();
+    c.fill();
+    c.restore();
+  }
+
+  function drawFieldPass() {
+    const W = 1080, H = 1350;
+    const cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    const INK = '#14130f', PAPER = '#f2ecdf', CARD = '#fbf6ea', ORANGE = '#ff4a1c', BLUE = '#1f3bff', GREEN = '#1faa59';
+    const mono = (size, weight = 600) => `${weight} ${size}px "JetBrains Mono", Consolas, monospace`;
+    const sans = (size, weight = 600) => `${weight} ${size}px "Space Grotesk", "Segoe UI", sans-serif`;
+    const serif = (size) => `italic 400 ${size}px "Instrument Serif", Georgia, serif`;
+    const hand = (size) => `600 ${size}px "Caveat", "Segoe Script", cursive`;
+    c.textBaseline = 'alphabetic';
+
+    // paper + dot grid + soft colour washes
+    c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
+    c.fillStyle = 'rgba(20, 19, 15, .075)';
+    for (let y = 30; y < H; y += 36) {
+      for (let x = 30; x < W; x += 36) {
+        c.beginPath(); c.arc(x, y, 1.6, 0, Math.PI * 2); c.fill();
+      }
+    }
+    let g = c.createRadialGradient(950, 130, 10, 950, 130, 430);
+    g.addColorStop(0, 'rgba(255, 74, 28, .24)'); g.addColorStop(1, 'rgba(255, 74, 28, 0)');
+    c.fillStyle = g; c.fillRect(0, 0, W, H);
+    g = c.createRadialGradient(80, 1250, 10, 80, 1250, 360);
+    g.addColorStop(0, 'rgba(31, 59, 255, .13)'); g.addColorStop(1, 'rgba(31, 59, 255, 0)');
+    c.fillStyle = g; c.fillRect(0, 800, W, H - 800);
+
+    // card
+    c.save();
+    c.shadowColor = 'rgba(20, 19, 15, .28)'; c.shadowBlur = 0; c.shadowOffsetX = 10; c.shadowOffsetY = 12;
+    c.fillStyle = CARD; roundRectPath(c, 44, 44, W - 88, H - 88, 36); c.fill();
+    c.restore();
+    c.strokeStyle = INK; c.lineWidth = 4; roundRectPath(c, 44, 44, W - 88, H - 88, 36); c.stroke();
+    c.save();
+    c.setLineDash([10, 12]); c.strokeStyle = 'rgba(20, 19, 15, .28)'; c.lineWidth = 2;
+    roundRectPath(c, 66, 66, W - 132, H - 132, 22); c.stroke();
+    c.restore();
+
+    // top meta row
+    c.fillStyle = INK; c.font = mono(21, 600);
+    c.textAlign = 'left'; c.fillText('FIELD PASS  ·  NO. 001', 94, 128);
+    c.textAlign = 'right'; c.fillText('HARSHAGHERA111.GITHUB.IO', W - 94, 128);
+    c.strokeStyle = 'rgba(20, 19, 15, .25)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(94, 152); c.lineTo(W - 94, 152); c.stroke();
+
+    // name lockup
+    c.textAlign = 'left';
+    c.fillStyle = INK; c.font = sans(152, 700);
+    c.fillText('Harsh', 88, 322);
+    drawSpark(c, 548, 226, 26, ORANGE);
+    drawSpark(c, 598, 190, 11, BLUE);
+    c.font = serif(232);
+    const nameW = c.measureText('Aghera').width;
+    c.fillStyle = ORANGE; c.fillRect(134, 462, nameW - 38, 28);
+    c.fillStyle = INK; c.fillText('Aghera', 102, 512);
+    c.fillStyle = ORANGE; c.beginPath(); c.arc(102 + nameW + 26, 492, 15, 0, Math.PI * 2); c.fill();
+
+    // role pill
+    c.font = mono(21, 600);
+    const role = 'ASPIRING FORWARD-DEPLOYED ENGINEER';
+    const pillW = c.measureText(role).width + 52;
+    roundRectPath(c, 92, 556, pillW, 52, 26);
+    c.fillStyle = CARD; c.fill(); c.strokeStyle = INK; c.lineWidth = 3; c.stroke();
+    c.fillStyle = INK; c.fillText(role, 118, 590);
+
+    // divider
+    c.strokeStyle = INK; c.lineWidth = 3; c.beginPath(); c.moveTo(94, 654); c.lineTo(W - 94, 654); c.stroke();
+
+    // info column
+    const dateStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    const rows = [
+      ['ROLE', 'Aspiring FDE'],
+      ['BASE', 'Bengaluru, IN'],
+      ['VISITOR', 'Field Passholder'],
+      ['STAMPED', dateStr],
+    ];
+    rows.forEach(([label, value], i) => {
+      const y = 706 + i * 78;
+      c.textAlign = 'left';
+      c.fillStyle = 'rgba(20, 19, 15, .55)'; c.font = mono(17, 600);
+      c.fillText(label, 94, y);
+      c.fillStyle = INK; c.font = sans(33, 600);
+      c.fillText(value, 94, y + 36);
+    });
+
+    // stamps grid (right)
+    c.textAlign = 'right'; c.fillStyle = 'rgba(20, 19, 15, .55)'; c.font = mono(17, 600);
+    c.fillText('4 / 4 STAMPS COLLECTED', W - 94, 676);
+    const stamps = [
+      { label: 'LISTEN', num: '01', color: ORANGE, rot: -0.13, cx: 742, cy: 768 },
+      { label: 'BUILD', num: '02', color: BLUE, rot: 0.1, cx: 912, cy: 768 },
+      { label: 'PROVE', num: '03', color: GREEN, rot: -0.08, cx: 742, cy: 950 },
+      { label: 'SHIP', num: '04', color: INK, rot: 0.12, cx: 912, cy: 950 },
+    ];
+    stamps.forEach((s) => {
+      c.save();
+      c.translate(s.cx, s.cy);
+      c.rotate(s.rot);
+      c.globalAlpha = 0.07; c.fillStyle = s.color;
+      c.beginPath(); c.arc(0, 0, 66, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = 1;
+      c.strokeStyle = s.color; c.lineWidth = 7;
+      c.beginPath(); c.arc(0, 0, 72, 0, Math.PI * 2); c.stroke();
+      c.save();
+      c.setLineDash([5, 5]); c.lineWidth = 2;
+      c.beginPath(); c.arc(0, 0, 59, 0, Math.PI * 2); c.stroke();
+      c.restore();
+      c.fillStyle = s.color; c.textAlign = 'center';
+      c.font = mono(15, 700); c.fillText(s.num, 0, -34);
+      c.font = sans(27, 700); c.fillText(s.label, 0, 4);
+      c.fillRect(-20, 14, 40, 2.5);
+      c.font = mono(10, 600); c.fillText('FIELD VERIFIED', 0, 38);
+      c.restore();
+    });
+
+    // divider
+    c.strokeStyle = 'rgba(20, 19, 15, .3)'; c.lineWidth = 2;
+    c.beginPath(); c.moveTo(94, 1062); c.lineTo(W - 94, 1062); c.stroke();
+
+    // barcode
+    c.fillStyle = INK;
+    let bx = 94, seed = 17;
+    for (let i = 0; i < 52 && bx < 372; i++) {
+      seed = (seed * 73 + 41) % 97;
+      const bw = 2 + (seed % 4);
+      if (i % 2 === 0) c.fillRect(bx, 1092, bw, 76);
+      bx += bw + 3;
+    }
+    c.textAlign = 'left'; c.font = mono(14, 500); c.fillStyle = 'rgba(20, 19, 15, .6)';
+    c.fillText('PASS NO. 001  ·  4/4 STAMPS', 94, 1196);
+
+    // handwritten sign-off + site
+    c.save();
+    c.translate(986, 1118); c.rotate(-0.045);
+    c.textAlign = 'right'; c.fillStyle = INK; c.font = hand(52);
+    c.fillText('Shipped, not just studied.', 0, 0);
+    c.restore();
+    c.textAlign = 'right'; c.fillStyle = INK; c.font = mono(15, 500);
+    c.fillText('Issued ' + dateStr + '  ·  harshaghera111.github.io', W - 94, 1164);
+    c.fillStyle = 'rgba(20, 19, 15, .6)'; c.font = mono(15, 500);
+    c.fillText('@Harshaghera111  ·  Bengaluru, IN', W - 94, 1192);
+
+    // footer line
+    c.textAlign = 'center'; c.fillStyle = 'rgba(20, 19, 15, .58)'; c.font = mono(15, 500);
+    c.fillText('STAMPED BY EXPLORING THE FIELD NOTES AT HARSHAGHERA111.GITHUB.IO', W / 2, 1266);
+    return cv;
+  }
+
+  async function tearOffPass() {
+    if (collected.size < STAMP_KEYS.length) {
+      UI.toast('Collect all 4 stamps to tear off your pass');
+      return;
+    }
+    playSound('paper');
+    const canDraw = typeof document.createElement('canvas').getContext === 'function';
+    if (!canDraw) { UI.toast('This browser cannot draw your pass'); return; }
+    try {
+      if (document.fonts && document.fonts.ready) {
+        await Promise.race([document.fonts.ready, new Promise((resolve) => window.setTimeout(resolve, 1200))]);
+      }
+    } catch (err) { /* use fallback fonts */ }
+    let blob;
+    try {
+      blob = await new Promise((resolve) => drawFieldPass().toBlob(resolve, 'image/png'));
+    } catch (err) { blob = null; }
+    if (!blob) { UI.toast('Could not draw your pass in this browser'); return; }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'harsh-aghera-field-pass.png';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+    UI.toast('Pass torn off — saved as harsh-aghera-field-pass.png');
+  }
+
+  tearButtons.forEach((btn) => btn.addEventListener('click', tearOffPass));
 
   let panelOpen = false;
   function setPassportPanel(open, moveFocus = true) {

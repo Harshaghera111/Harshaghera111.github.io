@@ -42,6 +42,8 @@
     <symbol id="i-speaker" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></g></symbol>
     <symbol id="i-speaker-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 5"/><path d="m23 9-6 6M17 9l6 6"/></g></symbol>
     <symbol id="i-print" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></g></symbol>
+    <symbol id="i-scissors" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"/></g></symbol>
+    <symbol id="i-wire" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="2.5"/><circle cx="19" cy="5.5" r="2.5"/><circle cx="19" cy="18.5" r="2.5"/><path d="M7.4 10.8 16.6 6.5M7.4 13.2l9.2 4.3"/></g></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.6 5.3 3.7 8.4 9 9-5.3.6-8.4 3.7-9 9-.6-5.3-3.7-8.4-9-9 5.3-.6 8.4-3.7 9-9Z"/></symbol>
   </svg>
 
@@ -403,6 +405,7 @@
                 <div class="project-links">
                   <a class="btn btn-solid" href="https://passmate-smoky.vercel.app/" target="_blank" rel="noopener">Live demo <svg class="icon"><use href="#i-arrow-ur"/></svg></a>
                   <a class="btn btn-line" href="https://github.com/Harshaghera111/Passmate" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg> Source</a>
+                  <button class="btn btn-line wire-toggle" type="button" data-wire-toggle aria-pressed="false"><svg class="icon"><use href="#i-wire"/></svg><span data-wire-label>Wire it up</span></button>
                 </div>
               </div>
               <div class="project-art">
@@ -437,6 +440,31 @@
                   </div>
                   <p class="demo-foot">Demo logic runs in your browser. Real Passmate: Node + SQLite, JWT/OTP, 5 roles and an audit trail.</p>
                 </div>
+                <div class="wire-panel" data-wire-panel role="group" aria-label="Passmate real architecture" hidden>
+                  <div class="wire-head">
+                    <span class="wire-kicker"><i></i> Real build · architecture</span>
+                    <span class="wire-caption">Tap a node</span>
+                  </div>
+                  <div class="wire-stage">
+                    <svg class="wire-links" viewBox="0 0 360 250" fill="none" aria-hidden="true">
+                      <defs><marker id="wa-pass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1.5 1.5 8.5 5l-7 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+                      <g stroke="currentColor" stroke-width="1.5" stroke-dasharray="3.5 4.5" stroke-linecap="round" marker-end="url(#wa-pass)">
+                        <path d="M148 42h30"/>
+                        <path d="M256 67v31"/>
+                        <path d="M222 64C192 86 148 95 106 100"/>
+                        <path d="M256 147c0 20-26 32-52 39"/>
+                        <path d="M82 147c2 20 26 32 52 39"/>
+                      </g>
+                    </svg>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:80;--y:42;--w:132;--rot:-1.2deg" data-note="What students, wardens and parents see — one React + TypeScript app with separate views for each of the five roles."><b>React + TS</b><small>5 role-based views</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:256;--y:42;--w:148;--rot:.8deg" data-note="Node.js + Express endpoints behind JWT auth and OTP login. Role-based access control decides who can request, approve or override a pass."><b>Express REST API</b><small>JWT + OTP · RBAC</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:256;--y:122;--w:148;--rot:-.7deg" data-note="Stores users, pass requests, approvals and the emergency-override audit trail."><b>SQLite</b><small>passes · approvals · audit</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:80;--y:122;--w:144;--rot:.9deg" data-note="Parent and warden approval steps, late-return violation logging and an emergency-override audit trail."><b>Approvals &amp; audit</b><small>parent + warden · overrides</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:170;--y:208;--w:152;--rot:-.6deg" data-note="An approved pass becomes a QR exit pass that security scans at the gate."><b>QR exit pass</b><small>scanned at the gate</small></button>
+                  </div>
+                  <div class="wire-detail" data-wire-detail aria-live="polite"><strong>React + TS</strong><p>What students, wardens and parents see — one React + TypeScript app with separate views for each of the five roles.</p></div>
+                  <p class="wire-foot">This map is the real Passmate build. The warden’s desk it replaces is a local browser demo.</p>
+                </div>
               </div>
             </div>
           </article>
@@ -458,6 +486,7 @@
                 <div class="project-links">
                   <a class="btn btn-solid" href="https://prep-flow-ai.vercel.app/" target="_blank" rel="noopener">Live demo <svg class="icon"><use href="#i-arrow-ur"/></svg></a>
                   <a class="btn btn-line" href="https://github.com/Harshaghera111/PrepFlow-AI" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg> Source</a>
+                  <button class="btn btn-line wire-toggle" type="button" data-wire-toggle aria-pressed="false"><svg class="icon"><use href="#i-wire"/></svg><span data-wire-label>Wire it up</span></button>
                 </div>
               </div>
               <div class="project-art">
@@ -493,6 +522,30 @@
                   </div>
                   <p class="demo-foot">Demo grading runs locally. Real PrepFlow: Gemini writes questions, Groq (LLaMA 3.1) grades answers.</p>
                 </div>
+                <div class="wire-panel" data-wire-panel role="group" aria-label="PrepFlow AI real architecture" hidden>
+                  <div class="wire-head">
+                    <span class="wire-kicker"><i></i> Real build · architecture</span>
+                    <span class="wire-caption">Tap a node</span>
+                  </div>
+                  <div class="wire-stage">
+                    <svg class="wire-links" viewBox="0 0 360 250" fill="none" aria-hidden="true">
+                      <defs><marker id="wa-prep" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1.5 1.5 8.5 5l-7 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+                      <g stroke="currentColor" stroke-width="1.5" stroke-dasharray="3.5 4.5" stroke-linecap="round" marker-end="url(#wa-prep)">
+                        <path d="M118 108c18 0 18-64 42-70"/>
+                        <path d="M119 114c19 0 21-17 41-22"/>
+                        <path d="M119 126c19 0 21 17 41 22"/>
+                        <path d="M118 132c18 0 18 64 42 70"/>
+                      </g>
+                    </svg>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:62;--y:120;--w:112;--rot:-1deg" data-note="The React front end, deployed on Vercel. Content is cached and an API-quota fallback keeps practice going when a model quota runs out."><b>React app</b><small>on Vercel</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:250;--y:36;--w:172;--rot:.7deg" data-note="Google sign-in via Firebase Authentication."><b>Firebase Auth</b><small>Google sign-in</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:250;--y:92;--w:172;--rot:-.6deg" data-note="Streaks, progress and cached question content live in Firestore."><b>Firestore</b><small>streaks · progress · cache</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:250;--y:148;--w:172;--rot:.8deg" data-note="Generates daily questions by topic, company and difficulty."><b>Gemini API</b><small>daily questions</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:250;--y:204;--w:172;--rot:-.7deg" data-note="Groq (LLaMA 3.1) evaluates code and text answers — that’s the grading step this local demo stands in for."><b>Groq · LLaMA 3.1</b><small>answer grading</small></button>
+                  </div>
+                  <div class="wire-detail" data-wire-detail aria-live="polite"><strong>React app</strong><p>The React front end, deployed on Vercel. Content is cached and an API-quota fallback keeps practice going when a model quota runs out.</p></div>
+                  <p class="wire-foot">This map is the real PrepFlow build. The mock viva it replaces is graded locally in your browser.</p>
+                </div>
               </div>
             </div>
           </article>
@@ -514,6 +567,7 @@
                 <div class="project-links">
                   <a class="btn btn-solid" href="https://deliveriq-seven.vercel.app/" target="_blank" rel="noopener">Live demo <svg class="icon"><use href="#i-arrow-ur"/></svg></a>
                   <a class="btn btn-line" href="https://github.com/Harshaghera111/DeliverIQ" target="_blank" rel="noopener"><svg class="icon"><use href="#i-github"/></svg> Source</a>
+                  <button class="btn btn-line wire-toggle" type="button" data-wire-toggle aria-pressed="false"><svg class="icon"><use href="#i-wire"/></svg><span data-wire-label>Wire it up</span></button>
                 </div>
               </div>
               <div class="project-art">
@@ -559,6 +613,30 @@
                   </div>
                   <p class="demo-foot">A toy estimate for play. The real DeliverIQ model trained on 41,944 orders: MAE 3.15 min, R² 0.823.</p>
                 </div>
+                <div class="wire-panel" data-wire-panel role="group" aria-label="DeliverIQ real architecture" hidden>
+                  <div class="wire-head">
+                    <span class="wire-kicker"><i></i> Real build · architecture</span>
+                    <span class="wire-caption">Tap a node</span>
+                  </div>
+                  <div class="wire-stage">
+                    <svg class="wire-links" viewBox="0 0 360 250" fill="none" aria-hidden="true">
+                      <defs><marker id="wa-del" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1.5 1.5 8.5 5l-7 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+                      <g stroke="currentColor" stroke-width="1.5" stroke-dasharray="3.5 4.5" stroke-linecap="round" marker-end="url(#wa-del)">
+                        <path d="M149 42h31"/>
+                        <path d="M258 67v30"/>
+                        <path d="M222 64c-28 22-72 30-116 36"/>
+                        <path d="M152 189c34-13 62-31 76-45"/>
+                      </g>
+                    </svg>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:82;--y:42;--w:130;--rot:-1deg" data-note="The front end — enter order details and read the predicted delivery time."><b>React UI</b><small>reads the ETA</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:258;--y:42;--w:150;--rot:.7deg" data-note="Python API that serves predictions from the trained model to the React app and connects to PostgreSQL."><b>FastAPI</b><small>prediction endpoint</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:258;--y:122;--w:162;--rot:-.7deg" data-note="A scikit-learn Random Forest trained on 41,944 cleaned records — MAE 3.15 min, R² 0.823."><b>Random Forest</b><small>sklearn · MAE 3.15 · R² 0.823</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:82;--y:122;--w:140;--rot:.8deg" data-note="The application database behind the FastAPI service."><b>PostgreSQL</b><small>app database</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:82;--y:206;--w:152;--rot:-.6deg" data-note="Preprocessing, feature engineering and evaluation — owned end-to-end on the team, trained on 41,944 cleaned records."><b>Training pipeline</b><small>Pandas · 41,944 records</small></button>
+                  </div>
+                  <div class="wire-detail" data-wire-detail aria-live="polite"><strong>React UI</strong><p>The front end — enter order details and read the predicted delivery time.</p></div>
+                  <p class="wire-foot">This map is the real DeliverIQ build. The ETA lab it replaces is a toy estimate that runs locally.</p>
+                </div>
               </div>
             </div>
           </article>
@@ -580,6 +658,7 @@
                 <div class="project-links">
                   <a class="btn btn-solid" href="https://github.com/Harshaghera111" target="_blank" rel="noopener">GitHub <svg class="icon"><use href="#i-arrow-ur"/></svg></a>
                   <span class="btn btn-line btn-static">Paper — in progress</span>
+                  <button class="btn btn-line wire-toggle" type="button" data-wire-toggle aria-pressed="false"><svg class="icon"><use href="#i-wire"/></svg><span data-wire-label>Wire it up</span></button>
                 </div>
               </div>
               <div class="project-art">
@@ -612,6 +691,32 @@
                     </div>
                     <p class="demo-foot demo-foot--light">Kernel time only (host–device transfer excluded). Max position error vs CPU: 5.7×10⁻⁶.</p>
                   </div>
+                </div>
+                <div class="wire-panel" data-wire-panel role="group" aria-label="CUDA N-Body real architecture" hidden>
+                  <div class="wire-head">
+                    <span class="wire-kicker"><i></i> Real build · architecture</span>
+                    <span class="wire-caption">Tap a node</span>
+                  </div>
+                  <div class="wire-stage">
+                    <svg class="wire-links" viewBox="0 0 360 250" fill="none" aria-hidden="true">
+                      <defs><marker id="wa-cuda" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1.5 1.5 8.5 5l-7 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+                      <g stroke="currentColor" stroke-width="1.5" stroke-dasharray="3.5 4.5" stroke-linecap="round" marker-end="url(#wa-cuda)">
+                        <path d="M151 42h24"/>
+                        <path d="M254 67v30"/>
+                        <path d="M174 122h-15"/>
+                        <path d="M80 147v31"/>
+                        <path d="M254 147v31"/>
+                      </g>
+                    </svg>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:80;--y:42;--w:138;--rot:-1deg" data-note="Allocates and seeds the 10,000-body system in plain C before anything touches the GPU."><b>Host (C)</b><small>seeds 10,000 bodies</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:254;--y:42;--w:152;--rot:.7deg" data-note="Copies positions and velocities from host memory to GPU global memory before the timed kernel."><b>cudaMemcpy H→D</b><small>host → device</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:254;--y:122;--w:156;--rot:-.6deg" data-note="Direct O(N²) pair-force integration on the RTX 5050 Laptop GPU: 0.177 s for 100 timesteps vs 140.38 s single-threaded CPU (kernel time only)."><b>GPU kernel</b><small>direct O(N²) · 100 steps</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:80;--y:122;--w:152;--rot:.8deg" data-note="Brings the final body state back to host memory so the CPU reference can check it."><b>cudaMemcpy D→H</b><small>device → host</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:80;--y:204;--w:156;--rot:-.7deg" data-note="A single-threaded C run validates the GPU result — max position error 5.7×10⁻⁶, the accuracy claim on this card."><b>CPU reference</b><small>max error 5.7×10⁻⁶</small></button>
+                    <button class="wire-node" type="button" data-wire-node aria-pressed="false" style="--x:254;--y:204;--w:152;--rot:.6deg" data-note="Profiled with Nsight Systems and Nsight Compute to see where the time actually goes."><b>Nsight profile</b><small>Systems + Compute</small></button>
+                  </div>
+                  <div class="wire-detail" data-wire-detail aria-live="polite"><strong>Host (C)</strong><p>Allocates and seeds the 10,000-body system in plain C before anything touches the GPU.</p></div>
+                  <p class="wire-foot">This map is the real CUDA build. The race it replaces is a JavaScript replay, not a GPU run.</p>
                 </div>
               </div>
             </div>
@@ -1055,6 +1160,10 @@
         <span><b>Field Note #001</b><small data-note-state>Unlock at 4/4 stamps</small></span>
         <svg class="icon"><use href="#i-arrow-ur"/></svg>
       </button>
+      <button class="passport-tear-btn" type="button" data-tear-pass disabled>
+        <span><b>Tear off your pass</b><small data-tear-state>Locked until 4/4 stamps</small></span>
+        <svg class="icon"><use href="#i-scissors"/></svg>
+      </button>
     </div>
     <button class="passport-pill" type="button" data-passport-toggle aria-expanded="false" aria-controls="passport-panel" aria-label="Open field pass stamps">
       <span class="passport-mark" aria-hidden="true">✦</span>
@@ -1080,6 +1189,7 @@
       <div class="note-sign"><span>— Harsh</span><small>Bengaluru, India · 2026</small></div>
       <div class="note-actions">
         <button class="btn btn-ink" type="button" data-note-brief>Send a brief <svg class="icon"><use href="#i-arrow-ur"/></svg></button>
+        <button class="btn btn-ghost note-tear" type="button" data-tear-pass><svg class="icon"><use href="#i-scissors"/></svg> Tear off your pass</button>
         <button class="note-later" type="button" data-note-close>Back to the field</button>
       </div>
       <span class="note-seal" aria-hidden="true"><b>4/4</b>FIELD<br>READY</span>

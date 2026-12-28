@@ -389,6 +389,7 @@ dialog[open]::backdrop { animation: backdropIn .3s ease both; }
   .hero-cta, .hero-socials, .passport-pill, .passport, .float-note, .float-tag,
   .console-hint, [data-console-open], .field-guide, .receipts-toggle,
   .console-dialog, .note-dialog, .demo-actions, .bento-receipt, .back-top,
+  .wire-panel, .wire-toggle,
   .translator, .brief, .project-art, .work-more, .marquee, .tool-marquees,
   .journey-rail, .tl-dot, .hand-arrow, .contact-links, .contact-email-row .copy-btn,
   .craft-icon, .stats-badge, .hero-role .caret { display: none !important; }
@@ -520,3 +521,121 @@ dialog[open]::backdrop { animation: backdropIn .3s ease both; }
 .field-guide .fg-answer { font-size: .86rem; line-height: 1.55; color: var(--ink); margin: 0 0 6px; }
 .field-guide .fg-answer strong { color: var(--blue); }
 .field-guide .fg-meta { font-family: var(--font-mono); font-size: 7px; color: var(--ink-soft); border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 6px; }
+
+/* ============================================================
+   10. TEAR-OFF FIELD PASS
+   ============================================================ */
+.passport-tear-btn {
+  appearance: none; width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 7px; padding: 9px 12px; border-radius: 12px;
+  border: 1.5px solid var(--ink); background: transparent; color: var(--ink);
+  font: inherit; text-align: left;
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease), background-color .25s, color .25s;
+}
+.passport-tear-btn span { display: flex; flex-direction: column; gap: 2px; line-height: 1.2; }
+.passport-tear-btn b { font-size: .82rem; font-weight: 600; }
+.passport-tear-btn small { font-family: var(--font-mono); font-size: 7px; letter-spacing: .05em; text-transform: uppercase; opacity: .68; }
+.passport-tear-btn .icon { width: 14px; height: 14px; flex: none; }
+.passport-tear-btn:not(:disabled) { cursor: pointer; background: var(--ink); color: var(--paper); }
+.passport-tear-btn:not(:disabled):hover { transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--orange); }
+.passport-tear-btn:disabled { cursor: not-allowed; background: rgba(20, 19, 15, .06); border-color: var(--line); color: var(--muted); }
+.passport-tear-btn:focus-visible, .note-tear:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.note-tear { padding: 12px 17px; font-size: .86rem; border-color: var(--ink); }
+.note-tear:hover { color: var(--paper); }
+@media (prefers-reduced-motion: reduce) {
+  .passport-tear-btn { transition: none; }
+}
+
+/* ============================================================
+   11. WIRE IT UP — real-stack diagrams inside each project
+   ============================================================ */
+.wire-toggle[aria-pressed="true"] { background: var(--card-ink, var(--ink)); color: var(--card-bg, var(--paper)); border-color: var(--card-ink, var(--ink)); }
+.wire-toggle[aria-pressed="true"]:hover { background: var(--card-ink, var(--ink)); }
+.wire-panel {
+  position: relative; width: min(430px, 100%);
+  padding: 13px 12px 11px;
+  background: #fbf6ea; color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 18px;
+  box-shadow: 6px 6px 0 var(--ink);
+  animation: wireIn .38s var(--ease) both;
+}
+.wire-panel[hidden] { display: none !important; }
+.wire-panel::before {
+  content: ""; position: absolute; top: -10px; left: 50%;
+  width: 78px; height: 19px; transform: translateX(-50%) rotate(-2.2deg);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .18) 0 6px, transparent 6px 12px),
+    rgba(226, 203, 150, .85);
+  box-shadow: 0 2px 5px rgba(20, 19, 15, .14);
+}
+.project-art.is-wired .demo { display: none !important; }
+.wire-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
+.wire-kicker {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--font-mono); font-size: 7.5px; font-weight: 700;
+  letter-spacing: .11em; text-transform: uppercase; color: var(--blue);
+}
+.wire-kicker i { width: 6px; height: 6px; border-radius: 50%; background: var(--orange); flex: none; }
+.wire-caption { font-family: var(--font-hand); font-size: 1.05rem; line-height: 1; color: var(--orange); transform: rotate(-2deg); white-space: nowrap; }
+.wire-stage {
+  position: relative; width: 100%; aspect-ratio: 360 / 250;
+  margin: 2px 0 2px;
+  background-image: radial-gradient(rgba(20, 19, 15, .13) 1px, transparent 1.2px);
+  background-size: 13px 13px;
+  background-position: 6px 6px;
+  border-radius: 12px;
+}
+.wire-links {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  color: var(--ink); opacity: .62; z-index: 1; pointer-events: none;
+}
+.wire-node {
+  appearance: none; position: absolute; z-index: 2;
+  left: calc(var(--x) * 100% / 360);
+  top: calc(var(--y) * 100% / 250);
+  width: calc(var(--w) * 100% / 360);
+  transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
+  display: flex; flex-direction: column; align-items: flex-start; gap: 1px;
+  padding: 5px 7px; min-width: 0;
+  background: #fffdf7; color: var(--ink);
+  border: 1.5px solid var(--ink); border-radius: 9px;
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  font: inherit; text-align: left; line-height: 1.15; cursor: pointer;
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease), background-color .2s, color .2s;
+}
+.wire-node b {
+  display: block; max-width: 100%;
+  font-family: var(--font-sans); font-size: 10.2px; font-weight: 700;
+  letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.wire-node small {
+  display: block; max-width: 100%;
+  font-family: var(--font-mono); font-size: 6.9px; font-weight: 500;
+  letter-spacing: .01em; color: var(--ink-soft);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.wire-node:hover { transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) translate(-1px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+.wire-node[aria-pressed="true"] { background: var(--orange); box-shadow: 3px 3px 0 var(--ink); }
+.wire-node[aria-pressed="true"] small { color: rgba(20, 19, 15, .82); }
+.wire-node:focus-visible { outline: 2.5px solid var(--blue); outline-offset: 2px; }
+.wire-detail { border-top: 1px dashed rgba(20, 19, 15, .3); padding-top: 8px; margin-top: 4px; min-height: 64px; }
+.wire-detail strong {
+  display: block; font-family: var(--font-mono); font-size: 8px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--blue);
+}
+.wire-detail p { margin-top: 3px; font-size: .81rem; line-height: 1.48; color: var(--ink-soft); }
+.wire-foot { margin-top: 7px; font-family: var(--font-mono); font-size: 6.8px; line-height: 1.5; letter-spacing: .01em; color: var(--ink-soft); opacity: .85; }
+@keyframes wireIn {
+  from { opacity: 0; transform: translateY(10px) rotate(-.6deg) scale(.985); }
+  to { opacity: 1; transform: none; }
+}
+@media (max-width: 420px) {
+  .wire-panel { padding: 11px 9px 10px; border-radius: 15px; box-shadow: 4px 4px 0 var(--ink); }
+  .wire-node { padding: 4px 6px; }
+  .wire-node b { font-size: 8.8px; }
+  .wire-node small { font-size: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wire-panel { animation: none; }
+  .wire-node { transition: none; }
+}
