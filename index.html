@@ -39,6 +39,9 @@
     <symbol id="i-arrow-ur" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></g></symbol>
     <symbol id="i-arrow-down" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v15M6 13l6 6 6-6"/></g></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></g></symbol>
+    <symbol id="i-speaker" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></g></symbol>
+    <symbol id="i-speaker-off" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 5"/><path d="m23 9-6 6M17 9l6 6"/></g></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></g></symbol>
     <symbol id="i-spark" viewBox="0 0 24 24"><path fill="currentColor" d="M12 1.5c.6 5.3 3.7 8.4 9 9-5.3.6-8.4 3.7-9 9-.6-5.3-3.7-8.4-9-9 5.3-.6 8.4-3.7 9-9Z"/></symbol>
   </svg>
 
@@ -75,6 +78,7 @@
         <span class="nav-status"><span class="pulse-dot"></span>Open to internships</span>
         <a class="btn btn-sm btn-ink" href="#contact" data-magnetic>Let's talk <svg class="icon"><use href="#i-arrow-ur"/></svg></a>
         <button class="menu-toggle" id="menu-toggle" aria-controls="mobile-menu" aria-expanded="false" aria-label="Open menu"><span></span><span></span></button>
+        <button class="sound-toggle" type="button" data-sound-toggle aria-label="Field sounds off — turn on" aria-pressed="false"><svg class="icon"><use href="#i-speaker-off"/></svg><span class="sound-text">Sounds</span></button>
       </div>
     </nav>
   </header>
@@ -1009,6 +1013,10 @@
             <a href="#contact">Contact</a>
           </div>
           <div class="footer-col">
+            <span class="footer-col-title">Field kit</span>
+            <button class="btn btn-sm" type="button" onclick="window.print(); return false;">Print dossier <svg class="icon"><use href="#i-print"/></svg></button>
+          </div>
+          <div class="footer-col">
             <span class="footer-col-title">Elsewhere</span>
             <a href="https://github.com/Harshaghera111" target="_blank" rel="noopener">GitHub <svg class="icon"><use href="#i-arrow-ur"/></svg></a>
             <a href="https://www.linkedin.com/in/harshaghera" target="_blank" rel="noopener">LinkedIn <svg class="icon"><use href="#i-arrow-ur"/></svg></a>
@@ -1113,6 +1121,11 @@
         <li role="presentation"><a class="console-item" id="console-opt-16" role="option" aria-selected="false" href="https://www.linkedin.com/in/harshaghera" target="_blank" rel="noopener" data-console-item data-console-type="external" data-console-keywords="linkedin profile connect"><span class="ci-title">LinkedIn <small>linkedin.com/in/harshaghera</small></span><span class="ci-kind">Open ↗</span></a></li>
       </ul>
       <p class="console-empty" data-console-empty hidden>No match. Try “demo”, “email”, “stamp” or “résumé”.</p>
+      <div class="field-guide" hidden>
+        <div class="fg-kicker">Field Guide</div>
+        <p class="fg-answer"></p>
+        <p class="fg-meta"></p>
+      </div>
       <div class="console-foot">
         <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
         <span><kbd>↵</kbd> open</span>

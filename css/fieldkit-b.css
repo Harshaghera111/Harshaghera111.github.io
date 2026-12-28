@@ -347,3 +347,176 @@ dialog[open]::backdrop { animation: backdropIn .3s ease both; }
   .note-dialog[open], .console-dialog[open], dialog[open]::backdrop { animation: none !important; }
   .dialog-x:hover { rotate: none; }
 }
+
+/* ============================================================
+   7. FIELD SOUNDS
+   ============================================================ */
+.sound-toggle {
+  appearance: none; display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 10px; border: 1px solid var(--ink); border-radius: 999px;
+  background: transparent; color: var(--ink); font-family: var(--font-mono);
+  font-size: 7.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
+  cursor: pointer; transition: background-color .2s, color .2s, opacity .2s;
+}
+.sound-toggle:hover { background: rgba(20, 19, 15, .08); }
+.sound-toggle.is-muted { opacity: .62; }
+.sound-toggle.is-muted:hover { opacity: 1; }
+.sound-toggle .icon { width: 14px; height: 14px; flex: none; }
+@media (max-width: 600px) {
+  .sound-toggle { width: 40px; height: 40px; padding: 0; justify-content: center; }
+  .sound-toggle .sound-text { display: none; }
+}
+@media (max-width: 410px) {
+  .brand-text { display: none; }
+}
+.footer-col .btn-sm { padding: 9px 13px; font-size: .8rem; border-color: rgba(245, 240, 228, .3); }
+.footer-col .btn-sm:hover { background: var(--acid); color: var(--ink); border-color: var(--acid); transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--orange); }
+
+/* ============================================================
+   8. FIELD DOSSIER — print layout
+   ============================================================ */
+@media print {
+  @page { size: A4; margin: 12mm 12mm 13mm; }
+  html { font-size: 10.5pt !important; background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html.modal-open { overflow: visible !important; }
+  body { background: #fff !important; color: var(--ink) !important; overflow: visible !important; }
+  * { box-shadow: none !important; text-shadow: none !important; }
+
+  /* site chrome + interactive-only pieces do not belong on paper */
+  .site-header, .site-footer, .preloader, .cursor-dot, .cursor-ring, .grain,
+  .scroll-progress, .toast, .mobile-menu, .ticker, .tear, .hero-grid-bg,
+  .hero-spotlight, .hero-visual, .hero-star, .hero-meta, .hero-foot,
+  .hero-cta, .hero-socials, .passport-pill, .passport, .float-note, .float-tag,
+  .console-hint, [data-console-open], .field-guide, .receipts-toggle,
+  .console-dialog, .note-dialog, .demo-actions, .bento-receipt, .back-top,
+  .translator, .brief, .project-art, .work-more, .marquee, .tool-marquees,
+  .journey-rail, .tl-dot, .hand-arrow, .contact-links, .contact-email-row .copy-btn,
+  .craft-icon, .stats-badge, .hero-role .caret { display: none !important; }
+
+  .container { max-width: none !important; width: 100% !important; padding: 0 !important; margin: 0 !important; }
+  section, .section { padding: 12px 0 !important; margin: 0 !important; background: #fff !important; color: var(--ink) !important; overflow: visible !important; }
+  .section-head { padding-bottom: 5px !important; margin-bottom: 10px !important; border-bottom: 1px solid var(--ink) !important; }
+  .section-note { color: var(--ink-soft) !important; }
+  .section-title, .work-title, .toolkit-title, .journey-title, .stats-title { font-size: 21pt !important; line-height: 1 !important; color: var(--ink) !important; }
+  .section-title em, .work-title em, .toolkit-title em, .journey-title em { color: var(--ink) !important; }
+  .reveal, [data-reveal], .reveal-line > *, .is-visible, [data-reveal].is-visible { opacity: 1 !important; transform: none !important; clip-path: none !important; }
+
+  /* hero → dossier cover block */
+  .hero { padding: 0 0 10px !important; min-height: 0 !important; border-bottom: 1.5px solid var(--ink) !important; overflow: hidden !important; }
+  .hero-layout { display: block !important; }
+  .hero-copy { max-width: none !important; }
+  .hero-eyebrow { margin: 0 0 4px !important; font-size: 7pt !important; }
+  .hero-title { margin: 0 0 4px !important; font-size: 46pt !important; line-height: .9 !important; letter-spacing: -.05em !important; color: var(--ink) !important; }
+  .hero-title .line > span { transform: none !important; }
+  .hero-title .accent, .hero-title em { color: var(--ink) !important; }
+  .hero-role { display: inline-flex !important; margin: 8px 0 8px !important; padding: 3px 10px !important; background: #fff !important; border: 1px solid var(--ink) !important; font-size: 8pt !important; }
+  .hero-role-static, .hero-role-cycle { position: static !important; display: inline !important; opacity: 1 !important; transform: none !important; }
+  .hero-role-cycle span:not(:first-child) { display: none !important; }
+  .hero-lede { max-width: none !important; margin: 0 !important; font-size: 10pt !important; line-height: 1.45 !important; color: var(--ink) !important; }
+
+  /* about */
+  .mission-top { gap: 20px !important; margin-bottom: 10px !important; align-items: start !important; }
+  .definition-card { background: #fff !important; border: 1px solid var(--ink) !important; padding: 10px 12px !important; transform: none !important; border-radius: 8px !important; }
+  .definition-tag { margin-bottom: 4px !important; border: 1px solid var(--ink); background: #fff !important; }
+  .mission-body { gap: 18px !important; margin-bottom: 10px !important; }
+  .mission-lede { font-size: 10pt !important; line-height: 1.45 !important; color: var(--ink) !important; }
+  .mission-lede:first-child::first-letter { float: none !important; font: inherit !important; color: inherit !important; padding: 0 !important; }
+  .craft-grid { gap: 8px !important; }
+  .craft-card, .craft-card--cream, .craft-card--blue, .craft-card--orange {
+    min-height: 0 !important; padding: 9px 11px !important; border: 1px solid var(--ink) !important;
+    background: #fff !important; color: var(--ink) !important; transform: none !important; border-radius: 10px !important;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .craft-top { font-size: 6.5pt !important; }
+  .craft-tag { border: 0 !important; padding: 0 !important; }
+  .craft-card h3 { font-size: 11pt !important; margin-bottom: 3px !important; }
+  .craft-card p { font-size: 8.5pt !important; line-height: 1.4 !important; color: var(--ink-soft) !important; opacity: 1 !important; }
+  .mission-foot { margin-top: 8px !important; }
+  .mission-aside { font-size: 8.5pt !important; line-height: 1.4 !important; max-width: none !important; color: var(--ink-soft) !important; }
+
+  /* stats strip */
+  .stats { padding: 8px 0 !important; border-top: 1px solid var(--ink) !important; border-bottom: 1px solid var(--ink) !important; }
+  .stats-head { margin-bottom: 4px !important; }
+  .stats-grid { border-color: var(--ink) !important; }
+  .stat { padding: 6px 10px !important; border-left-color: rgba(20, 19, 15, .25) !important; gap: 2px !important; }
+  .stat:first-child { padding-left: 0 !important; }
+  .stat-num, .stat:nth-child(2) .stat-num, .stat:nth-child(3) .stat-num, .stat:nth-child(4) .stat-num { font-size: 21pt !important; color: var(--ink) !important; }
+  .stat-label { font-size: 6.5pt !important; color: var(--ink-soft) !important; line-height: 1.35 !important; }
+
+  /* work */
+  .work-head, .toolkit-head, .journey-head { gap: 16px !important; margin-bottom: 8px !important; align-items: start !important; }
+  .work-intro, .toolkit-intro, .journey-intro { max-width: none !important; font-size: 9pt !important; line-height: 1.4 !important; color: var(--ink-soft) !important; padding: 0 !important; }
+  .work-stack { gap: 8px !important; }
+  .project { position: static !important; top: auto !important; break-inside: avoid; page-break-inside: avoid; }
+  .project-inner { display: block !important; min-height: 0 !important; padding: 10px 12px !important; background: #fff !important; color: var(--ink) !important; border: 1px solid var(--ink) !important; border-radius: 10px !important; overflow: visible !important; transform: none !important; }
+  .project-inner::before { display: none !important; }
+  .project-top { font-size: 7pt !important; color: var(--ink-soft) !important; }
+  .project-index { background: #fff !important; color: var(--ink) !important; border: 1px solid var(--ink) !important; padding: 2px 5px !important; }
+  .project-title { margin: 3px 0 1px !important; font-size: 22pt !important; line-height: .95 !important; color: var(--ink) !important; }
+  .project-sub { font-size: 10.5pt !important; margin-bottom: 5px !important; color: var(--ink-soft) !important; opacity: 1 !important; }
+  .project-points { gap: 2px !important; margin-bottom: 6px !important; }
+  .project-points li { font-size: 9pt !important; line-height: 1.4 !important; color: var(--ink) !important; padding-left: 14px !important; }
+  .project-points li::before { color: var(--ink) !important; }
+  .project-chips { gap: 4px !important; margin-bottom: 6px !important; }
+  .project-chips span { padding: 2px 6px !important; font-size: 6.5pt !important; border: 1px solid var(--ink) !important; background: #fff !important; color: var(--ink) !important; }
+  .project-links { gap: 8px !important; }
+  .project-links .btn { padding: 4px 9px !important; font-size: 7.5pt !important; background: #fff !important; color: var(--ink) !important; border: 1px solid var(--ink) !important; }
+
+  /* toolkit */
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 7px !important; }
+  .bento-card { min-height: 0 !important; padding: 8px 10px !important; background: #fff !important; border: 1px solid var(--ink) !important; border-radius: 10px !important; gap: 3px !important; transform: none !important; break-inside: avoid; page-break-inside: avoid; }
+  .bento-card::after { display: none !important; }
+  .bento-top { font-size: 6.5pt !important; }
+  .bento-card h3 { font-size: 11pt !important; }
+  .bento-main { font-size: 8.5pt !important; line-height: 1.4 !important; }
+  .bento-sub { padding-top: 2px !important; font-size: 8pt !important; line-height: 1.38 !important; color: var(--ink-soft) !important; }
+
+  /* journey */
+  .journey-layout { grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr) !important; gap: 14px !important; align-items: start !important; }
+  .timeline { padding: 0 !important; }
+  .tl-item { padding-bottom: 7px !important; break-inside: avoid; page-break-inside: avoid; }
+  .tl-card { background: #fff !important; border: 1px solid var(--ink) !important; border-radius: 9px !important; padding: 8px 10px !important; transform: none !important; }
+  .tl-top { margin-bottom: 3px !important; }
+  .tl-year { background: #fff !important; color: var(--ink) !important; border: 1px solid var(--ink) !important; padding: 1px 5px !important; font-size: 6.5pt !important; }
+  .tl-tag { border: 1px solid var(--ink) !important; padding: 1px 6px !important; font-size: 6pt !important; color: var(--ink-soft) !important; }
+  .tl-card h3 { font-size: 10.5pt !important; }
+  .tl-card > p { margin-top: 2px !important; font-size: 8.5pt !important; line-height: 1.4 !important; color: var(--ink-soft) !important; }
+  .tl-meta { margin-top: 4px !important; gap: 4px !important; }
+  .tl-meta span { padding: 1px 6px !important; font-size: 6pt !important; border: 1px solid rgba(20, 19, 15, .3) !important; }
+  .wins-head { margin-bottom: 6px !important; }
+  .wins-head h3 { font-size: 12pt !important; }
+  .wins-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 7px !important; }
+  .win, .win--a, .win--b, .win--c, .win--d { min-height: 0 !important; padding: 7px 9px !important; background: #fff !important; color: var(--ink) !important; border: 1px solid var(--ink) !important; border-radius: 9px !important; transform: none !important; break-inside: avoid; page-break-inside: avoid; }
+  .win-stamp { min-width: 0 !important; width: 32px !important; height: 32px !important; padding: 0 4px !important; margin-bottom: 3px !important; font-size: 6.5pt !important; border-width: 1.2px !important; outline-width: 1px !important; transform: none !important; }
+  .win h4 { font-size: 9.5pt !important; margin-bottom: 2px !important; }
+  .win p { font-size: 8pt !important; line-height: 1.38 !important; opacity: 1 !important; }
+
+  /* contact */
+  .contact { background: #fff !important; color: var(--ink) !important; padding: 12px 0 0 !important; border-top: 1.5px solid var(--ink) !important; }
+  .contact-copy { margin-bottom: 4px !important; }
+  .contact-title { font-size: 21pt !important; margin-bottom: 4px !important; color: var(--ink) !important; }
+  .contact-title em { background: none !important; color: var(--ink) !important; }
+  .contact-lede { max-width: none !important; font-size: 9.5pt !important; line-height: 1.42 !important; color: var(--ink-soft) !important; }
+  .contact-avail { padding: 2px 8px !important; font-size: 7pt !important; background: #fff !important; border: 1px solid var(--ink) !important; margin-bottom: 4px !important; }
+  .contact-email-row { padding: 7px 0 !important; margin-bottom: 6px !important; border-color: var(--ink) !important; gap: 6px 12px !important; }
+  .contact-email { font-size: 19pt !important; color: var(--ink) !important; background: none !important; }
+  .contact-meta { padding-top: 7px !important; border-top: 1px solid rgba(20, 19, 15, .3) !important; gap: 8px 10px !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+  .contact-meta-item { padding-right: 6px !important; gap: 2px !important; }
+  .cm-label { font-size: 6.5pt !important; }
+  .cm-value { font-size: 8.5pt !important; }
+
+  /* show where links go, only for real destinations */
+  .project-links a[href^="http"]::after, .win a[href^="http"]::after { content: " (" attr(href) ")"; font-family: var(--font-mono); font-size: 6pt; font-weight: 400; opacity: .6; word-break: break-all; }
+}
+
+/* ============================================================
+   9. FIELD GUIDE — in-console answers
+   ============================================================ */
+.field-guide {
+  padding: 14px 16px; border: 1.5px solid var(--ink); border-radius: 14px;
+  background: #fdf9ec; margin-top: 10px;
+}
+.field-guide .fg-kicker { font-family: var(--font-mono); font-size: 7px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft); margin-bottom: 8px; }
+.field-guide .fg-answer { font-size: .86rem; line-height: 1.55; color: var(--ink); margin: 0 0 6px; }
+.field-guide .fg-answer strong { color: var(--blue); }
+.field-guide .fg-meta { font-family: var(--font-mono); font-size: 7px; color: var(--ink-soft); border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 6px; }

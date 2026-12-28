@@ -37,6 +37,64 @@
     if (!stillOpen) root.classList.remove('modal-open');
   }
 
+  /* ==========================================================
+     FIELD SOUNDS — tactile audio, off by choice, no network
+     ========================================================== */
+  const SOUND_KEY = 'harsh-field-sound-v1';
+  let soundOn = false;
+  try { soundOn = JSON.parse(localStorage.getItem(SOUND_KEY) || 'false') === true; } catch (err) { /* default off */ }
+  let audioCtx;
+  function ensureCtx() {
+    if (!audioCtx && typeof AudioContext !== 'undefined') {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+    }
+    return audioCtx;
+  }
+  function playSound(kind) {
+    if (!soundOn) return;
+    const ctx = ensureCtx();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    const t = kind === 'click' ? 0.06 : kind === 'stamp' ? 0.28 : kind === 'paper' ? 0.14 : kind === 'ding' ? 0.5 : 0.06;
+    if (kind === 'click') {
+      osc.type = 'square'; osc.frequency.setValueAtTime(110, now); osc.frequency.exponentialRampToValueAtTime(420, now + 0.03);
+      gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + t);
+    } else if (kind === 'stamp') {
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(120, now); osc.frequency.exponentialRampToValueAtTime(62, now + 0.15);
+      gain.gain.setValueAtTime(0.18, now); gain.gain.linearRampToValueAtTime(0, now + t);
+    } else if (kind === 'paper') {
+      osc.type = 'sawtooth'; osc.frequency.setValueAtTime(380, now); osc.frequency.setValueAtTime(640, now + 0.05);
+      gain.gain.setValueAtTime(0.06, now); gain.gain.exponentialRampToValueAtTime(0.001, now + t);
+    } else if (kind === 'ding') {
+      osc.type = 'sine'; osc.frequency.setValueAtTime(900, now); osc.frequency.setValueAtTime(1350, now + 0.22);
+      gain.gain.setValueAtTime(0.11, now); gain.gain.exponentialRampToValueAtTime(0.001, now + t);
+    }
+    osc.start(now); osc.stop(now + t + 0.03);
+  }
+
+  const soundToggle = $('[data-sound-toggle]');
+  if (soundToggle) {
+    function setSoundUI() {
+      soundToggle.setAttribute('aria-pressed', String(soundOn));
+      soundToggle.setAttribute('aria-label', soundOn ? 'Field sounds on — turn off' : 'Field sounds off — turn on');
+      soundToggle.classList.toggle('is-muted', !soundOn);
+      const use = soundToggle.querySelector('use');
+      if (use) use.setAttribute('href', soundOn ? '#i-speaker' : '#i-speaker-off');
+    }
+    setSoundUI();
+    soundToggle.addEventListener('click', () => {
+      soundOn = !soundOn;
+      try { localStorage.setItem(SOUND_KEY, JSON.stringify(soundOn)); } catch (err) { /* storage blocked */ }
+      setSoundUI();
+      playSound(soundOn ? 'ding' : 'click');
+    });
+  }
+
   function selectContents(el) {
     if (!el) return;
     try {
@@ -59,6 +117,7 @@
   function setPassFlip(on) {
     if (!passCard) return;
     passFlipped = on;
+    playSound('paper');
     passCard.classList.toggle('is-flipped', on);
     passCard.setAttribute('aria-pressed', String(on));
     passCard.setAttribute(
@@ -214,6 +273,7 @@
 
     const count = collected.size;
     if (count === STAMP_KEYS.length) {
+      playSound('stamp');
       if (!autoNoteShown) {
         autoNoteShown = true;
         persistPass();
@@ -222,6 +282,7 @@
         UI.toast('Field Pass complete — Field Note #001 is in your stamp card');
       }
     } else {
+      playSound('stamp');
       UI.toast(`Field Pass ${count}/4 · ${STAMP_NAMES[key]} stamp collected`);
     }
   }
@@ -476,8 +537,45 @@
     }
   }
 
+  // Field Guide entries are phrased as questions so they never hijack a plain
+  // keyword search like "demo", "stack" or "stamp" — those still filter the list.
+  const GUIDE = [
+    { re: /\bwhy (an? )?fde\b|\bwhat('s| is) an? fde\b|\bforward[- ]deployed engineer\b|\bwhy forward[- ]deployed\b/, a: 'A Forward-Deployed Engineer sits between the code and the people who use it — translating messy problems into working systems, then staying to make sure they actually ship. That’s what I’m building toward.', m: 'Role · why FDE' },
+    { re: /\bhardest (bug|problem|part|thing)\b|\bworst bug\b|\bbiggest bug\b|\bdebug story\b/, a: 'Chasing precision in the CUDA N-body: the GPU path runs 793× faster than the CPU path on 10,000 bodies, but it still has to agree with the reference answer within 5.7×10⁻⁶. Speed is the easy part — agreeing on the answer is the job.', m: 'Debug story · CUDA N-body' },
+    { re: /\bwhat (are|r) (you|u) learning\b|\blearning (now|currently|next)\b|\bwhat('s| is) next\b/, a: 'Going deeper into systems: CUDA kernels and performance, production ETA and ML pipelines, and interfaces that feel physical, not just responsive. Everything here is built in public.', m: 'Currently learning' },
+    { re: /^(should i |why |can i )?hire( you| him)?\??$|\bwhy hire\b|\bshould i hire\b/, a: 'I’m open to FDE / SDE internships in Bengaluru and remote. Drop a line via the contact form or the brief builder below — I reply fast.', m: 'Open to work · try “hire”' },
+    { re: /^(just )?ship it\??$|\bhow do you ship\b|\bshipping mantra\b/, a: 'Ship early, ship ugly, then make it crafty. Every demo here runs locally in your browser — no fake AI, no backend theater.', m: 'Mantra · try “ship it”' },
+    { re: /^sudo\b|\bwhoami\b|^root\??$|\badmin access\b/, a: 'Access denied — but nice try. Use the Field Console instead: press / anywhere, then type what you need.', m: 'Easter egg · try “sudo”' },
+    { re: /\bwhat('s| is) (your|the) (tech )?stack\b|\byour stack\b|\btech stack\b/, a: 'Java · DSA · React · Node · FastAPI · CUDA · SQLite · GitHub Pages. Everything here is static HTML/CSS/JS — no build step, no trackers, no network calls.', m: 'Tech stack' },
+  ];
+
+  function renderConsoleGuide(query) {
+    const guide = $('.field-guide', consoleDialog);
+    if (!guide) return false;
+    const q = query.toLowerCase().trim();
+    const entry = GUIDE.find((item) => item.re.test(q));
+    if (!entry) {
+      guide.hidden = true;
+      return false;
+    }
+    const ans = guide.querySelector('.fg-answer');
+    const meta = guide.querySelector('.fg-meta');
+    if (ans) ans.textContent = entry.a;
+    if (meta) meta.textContent = entry.m;
+    guide.hidden = false;
+    consoleItems.forEach((item) => { item.parentElement.hidden = true; });
+    consoleGroups.forEach((g) => { g.hidden = true; });
+    if (consoleEmpty) consoleEmpty.hidden = true;
+    consoleFiltered = [];
+    consoleActive = 0;
+    renderConsoleActive(false);
+    return true;
+  }
+
   function filterConsole(query) {
     if (!consoleDialog) return;
+    // field guide answers for curious typing
+    if (renderConsoleGuide(query)) return;
     const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
     consoleItems.forEach((item) => {
       const haystack = `${item.textContent} ${item.dataset.consoleKeywords || ''}`.toLowerCase();
@@ -501,6 +599,7 @@
 
   function closeConsole(restoreFocus = true) {
     if (!consoleDialog || !consoleDialog.open) return;
+    playSound('click');
     if (typeof consoleDialog.close === 'function') {
       consoleDialog.close(restoreFocus ? '' : undefined);
     } else {
@@ -590,6 +689,7 @@
     }
     if (consoleInput) consoleInput.value = '';
     filterConsole('');
+    playSound('paper');
     if (typeof consoleDialog.showModal === 'function') consoleDialog.showModal();
     else consoleDialog.setAttribute('open', '');
     syncModalLock();
