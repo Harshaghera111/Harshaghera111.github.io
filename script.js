@@ -23,10 +23,17 @@
   const loaderBar = $('.preloader-bar span');
   const loaderState = $('[data-proof-state]');
   let loaderDone = false;
+  let pressSoundTried = false;
+  // The field-sound engine lives in fieldkit-b.js and is shared so the opening
+  // press can whir too — but only when sounds are on and the browser lets audio
+  // start without a click (otherwise it would just sit muted or throw).
+  const getSounds = () => (window.HarshUI && window.HarshUI.sounds) || null;
 
   function finishLoading() {
     if (loaderDone) return;
     loaderDone = true;
+    const sounds = getSounds();
+    if (sounds) sounds.printerStop();
     html.classList.remove('is-loading');
     html.classList.add('is-loaded');
     if (preloader) {
@@ -48,6 +55,15 @@
       const t = clamp((now - start) / duration, 0, 1);
       const eased = 1 - Math.pow(1 - t, 2);
       const pct = Math.round(eased * 100);
+
+      // zig-zig-zig printer ratchet, synced to the head's passes (one try)
+      if (!pressSoundTried) {
+        const sounds = getSounds();
+        if (sounds) {
+          pressSoundTried = true;
+          if (sounds.isOn()) sounds.printerStart({ duration: duration / 1000, passes: 9, auto: true });
+        }
+      }
       if (loaderCount) loaderCount.textContent = pct + '%';
       if (loaderBar) loaderBar.style.transform = `scaleX(${eased})`;
 
@@ -80,6 +96,8 @@
         preloader.style.setProperty('--feed', '1');
         preloader.style.setProperty('--edge', '118%');
         preloader.classList.add('is-ready');
+        const sounds = getSounds();
+        if (sounds) sounds.playIfRunning('stamp');
         window.setTimeout(finishLoading, 240);
       }
     };

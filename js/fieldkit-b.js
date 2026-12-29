@@ -29,8 +29,12 @@
      FIELD SOUNDS — tactile audio, off by choice, no network
      ========================================================== */
   const SOUND_KEY = 'harsh-field-sound-v1';
-  let soundOn = false;
-  try { soundOn = JSON.parse(localStorage.getItem(SOUND_KEY) || 'false') === true; } catch (err) { /* default off */ }
+  let soundPref = null; // null = never chosen, true/false = remembered choice
+  try {
+    const saved = localStorage.getItem(SOUND_KEY);
+    if (saved !== null) soundPref = JSON.parse(saved) === true;
+  } catch (err) { /* default off */ }
+  let soundOn = soundPref === true;
   let audioCtx;
   function ensureCtx() {
     if (!audioCtx && typeof AudioContext !== 'undefined') {
@@ -39,11 +43,7 @@
     }
     return audioCtx;
   }
-  function playSound(kind) {
-    if (!soundOn) return;
-    const ctx = ensureCtx();
-    if (!ctx) return;
-    if (ctx.state === 'suspended') ctx.resume();
+  function playTone(ctx, kind) {
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
@@ -64,24 +64,229 @@
     }
     osc.start(now); osc.stop(now + t + 0.03);
   }
+  // Browsers only allow Web Audio to start after a gesture. Some widgets chime
+  // during page setup (with remembered sound on), so wait for the first real
+  // interaction instead of waking a context that can only sit suspended.
+  function canStartAudio() {
+    if (!navigator.userActivation) return true; // older browser: just try
+    return navigator.userActivation.hasBeenActive === true;
+  }
+  function playSound(kind) {
+    if (!soundOn) return;
+    if (!canStartAudio()) return;
+    const ctx = ensureCtx();
+    if (!ctx) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    playTone(ctx, kind);
+  }
+  // Used by the opening press (no click has happened yet): only play into a
+  // context that is already running, so nothing queues up to burst out later.
+  function playSoundIfRunning(kind) {
+    if (!soundOn || !audioCtx || audioCtx.state !== 'running') return;
+    playTone(audioCtx, kind);
+  }
+
+  /* --- the printer: a pulsed stepper "zig-zig-zig" for both presses --- */
+  let printToken = 0;
+  let activePrint = null;
+
+  function noiseFor(ctx) {
+    if (!ctx._harshNoise) {
+      const len = Math.floor(ctx.sampleRate * 1.2);
+      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      let seed = 0x9e3779b9;
+      for (let i = 0; i < len; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        data[i] = (seed / 2147483648) - 1;
+      }
+      ctx._harshNoise = buf;
+    }
+    return ctx._harshNoise;
+  }
+
+  // Schedules a whole print run: paper hiss + motor hum under a print head that
+  // zips across on every pass (pitch rising left→right, falling on the way
+  // back) in ~22-per-second stepped pulses, with a tick at each turnaround.
+  function schedulePrinter(ctx, t0, duration, passes, level) {
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, t0);
+    master.gain.linearRampToValueAtTime(level, t0 + 0.045);
+    master.gain.setValueAtTime(level, t0 + duration - 0.08);
+    master.gain.linearRampToValueAtTime(0.0001, t0 + duration + 0.02);
+    master.connect(ctx.destination);
+    const noise = noiseFor(ctx);
+    const sources = [];
+    const passDur = duration / passes;
+    const end = t0 + duration;
+
+    // paper feed hiss
+    const hiss = ctx.createBufferSource();
+    hiss.buffer = noise; hiss.loop = true;
+    const hissF = ctx.createBiquadFilter();
+    hissF.type = 'highpass'; hissF.frequency.value = 2600;
+    const hissG = ctx.createGain();
+    hissG.gain.setValueAtTime(0.0001, t0);
+    hissG.gain.linearRampToValueAtTime(0.014, t0 + 0.12);
+    hissG.gain.setValueAtTime(0.014, Math.max(t0 + 0.13, t0 + duration - 0.12));
+    hissG.gain.linearRampToValueAtTime(0.0001, t0 + duration);
+    hiss.connect(hissF); hissF.connect(hissG); hissG.connect(master);
+    hiss.start(t0); hiss.stop(end + 0.03); sources.push(hiss);
+
+    // motor hum under the carriage
+    const hum = ctx.createOscillator();
+    hum.type = 'sawtooth'; hum.frequency.value = 56;
+    const humF = ctx.createBiquadFilter();
+    humF.type = 'lowpass'; humF.frequency.value = 210;
+    const humG = ctx.createGain(); humG.gain.value = 0.03;
+    hum.connect(humF); humF.connect(humG); humG.connect(master);
+    hum.start(t0); hum.stop(end + 0.03); sources.push(hum);
+
+    const STEP = 0.046; // ~22 zig-zigs per second
+    for (let i = 0; i < passes; i++) {
+      const tp = t0 + i * passDur;
+      const span = Math.min(passDur * 0.88, end - tp);
+      if (span < 0.05) break;
+      const dir = i % 2 === 0 ? 1 : -1;
+      // carriage zip: pulsed saw sweeping up on even passes, down on odd
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(dir > 0 ? 165 : 330, tp);
+      osc.frequency.exponentialRampToValueAtTime(dir > 0 ? 330 : 165, tp + span);
+      const filt = ctx.createBiquadFilter();
+      filt.type = 'bandpass'; filt.frequency.value = 1050; filt.Q.value = 1.3;
+      const zipG = ctx.createGain();
+      const steps = Math.max(2, Math.round(span / STEP));
+      const step = span / steps;
+      zipG.gain.setValueAtTime(0.0001, tp);
+      for (let s = 0; s < steps; s++) {
+        const ts = tp + s * step;
+        const accent = s % 2 === 0 ? 1 : 0.72;
+        zipG.gain.setValueAtTime(0.0001, ts);
+        zipG.gain.linearRampToValueAtTime(0.078 * accent, ts + step * 0.24);
+        zipG.gain.exponentialRampToValueAtTime(0.0009, ts + step * 0.92);
+      }
+      zipG.gain.setValueAtTime(0.0001, tp + span);
+      osc.connect(filt); filt.connect(zipG);
+      if (typeof ctx.createStereoPanner === 'function') {
+        const pan = ctx.createStereoPanner();
+        pan.pan.setValueAtTime(dir > 0 ? -0.4 : 0.4, tp);
+        pan.pan.linearRampToValueAtTime(dir > 0 ? 0.4 : -0.4, tp + span);
+        zipG.connect(pan); pan.connect(master);
+      } else {
+        zipG.connect(master);
+      }
+      osc.start(tp); osc.stop(tp + span + 0.04); sources.push(osc);
+
+      // turnaround tick as the head reverses
+      if (i > 0) {
+        const tick = ctx.createBufferSource();
+        tick.buffer = noise;
+        const tF = ctx.createBiquadFilter();
+        tF.type = 'bandpass'; tF.frequency.value = 2700; tF.Q.value = 1.2;
+        const tG = ctx.createGain();
+        tG.gain.setValueAtTime(0.085, tp);
+        tG.gain.exponentialRampToValueAtTime(0.0006, tp + 0.04);
+        tick.connect(tF); tF.connect(tG); tG.connect(master);
+        tick.start(tp, (i * 0.153) % 0.8, 0.05); sources.push(tick);
+      }
+    }
+    return { master, sources };
+  }
+
+  function haltActivePrint() {
+    if (!activePrint) return;
+    const { master, sources } = activePrint;
+    activePrint = null;
+    const ctx = audioCtx;
+    if (ctx) {
+      const now = ctx.currentTime;
+      try {
+        master.gain.cancelScheduledValues(now);
+        master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+      } catch (err) { master.gain.value = 0; }
+    }
+    window.setTimeout(() => {
+      sources.forEach((src) => { try { src.stop(); } catch (err) { /* not started yet */ } });
+      try { master.disconnect(); } catch (err) { /* already disconnected */ }
+    }, 110);
+  }
+
+  function printerStart(opts) {
+    if (!soundOn) return false;
+    const o = opts || {};
+    // The opening press starts without a click. Unless a running context is
+    // already there, only wake one when the browser says autoplay is allowed —
+    // otherwise it would just sit suspended and log an autoplay warning. (The
+    // Résumé press is called from a click, so it skips this check.)
+    if (o.auto && !(audioCtx && audioCtx.state === 'running')) {
+      let policy = 'disallowed';
+      try {
+        if (typeof navigator.getAutoplayPolicy === 'function') policy = navigator.getAutoplayPolicy('audiocontext');
+      } catch (err) { /* treat as disallowed */ }
+      if (policy !== 'allowed') return false;
+    }
+    const ctx = ensureCtx();
+    if (!ctx) return false;
+    const duration = Math.max(0.4, Math.min(16, Number(o.duration) || 2.1));
+    const passes = Math.max(2, Math.round(Number(o.passes) || 8));
+    const level = Math.max(0.15, Math.min(1.4, Number(o.level) || 0.95));
+    const token = ++printToken;
+    const begin = () => {
+      if (token !== printToken || !soundOn || ctx.state !== 'running') return;
+      haltActivePrint();
+      activePrint = schedulePrinter(ctx, ctx.currentTime + 0.03, duration, passes, level);
+    };
+    if (ctx.state === 'running') {
+      begin();
+      return true;
+    }
+    try {
+      const pending = ctx.resume();
+      if (pending && typeof pending.then === 'function') pending.then(begin).catch(() => {});
+    } catch (err) { /* stays silent until a gesture */ }
+    return false;
+  }
+
+  function printerStop() {
+    printToken += 1;
+    haltActivePrint();
+  }
 
   const soundToggle = $('[data-sound-toggle]');
-  if (soundToggle) {
-    function setSoundUI() {
+  const soundMirrors = $$('[data-sound-mirror]');
+  function setSoundUI() {
+    if (soundToggle) {
       soundToggle.setAttribute('aria-pressed', String(soundOn));
       soundToggle.setAttribute('aria-label', soundOn ? 'Field sounds on — turn off' : 'Field sounds off — turn on');
       soundToggle.classList.toggle('is-muted', !soundOn);
       const use = soundToggle.querySelector('use');
       if (use) use.setAttribute('href', soundOn ? '#i-speaker' : '#i-speaker-off');
     }
-    setSoundUI();
-    soundToggle.addEventListener('click', () => {
-      soundOn = !soundOn;
-      try { localStorage.setItem(SOUND_KEY, JSON.stringify(soundOn)); } catch (err) { /* storage blocked */ }
-      setSoundUI();
-      playSound(soundOn ? 'ding' : 'click');
+    soundMirrors.forEach((btn) => {
+      btn.setAttribute('aria-pressed', String(soundOn));
+      btn.setAttribute('aria-label', soundOn ? 'Press sound on — turn off' : 'Press sound off — turn on');
+      const label = $('[data-rpress-sound-label]', btn);
+      if (label) label.textContent = soundOn ? 'Press sound: on' : 'Press sound: off';
+      const use = btn.querySelector('use');
+      if (use) use.setAttribute('href', soundOn ? '#i-speaker' : '#i-speaker-off');
     });
   }
+  function setSound(next, opts) {
+    soundOn = Boolean(next);
+    soundPref = soundOn;
+    try { localStorage.setItem(SOUND_KEY, JSON.stringify(soundOn)); } catch (err) { /* storage blocked */ }
+    if (!soundOn) printerStop();
+    setSoundUI();
+    if (!opts || !opts.silent) playSound(soundOn ? 'ding' : 'click');
+  }
+  setSoundUI();
+  if (soundToggle) soundToggle.addEventListener('click', () => setSound(!soundOn));
+  soundMirrors.forEach((btn) => btn.addEventListener('click', () => setSound(!soundOn)));
+
+  // shared with script.js so the opening press can whir too
+  UI.sounds = { isOn: () => soundOn, play: playSound, playIfRunning: playSoundIfRunning, printerStart, printerStop };
 
   /* ==========================================================
      WIRE IT UP — swap a project’s local demo for its real-stack map
@@ -973,7 +1178,9 @@
       setGoBusy(false);
       lockHandout(false);
       if (liveEl) liveEl.textContent = 'Résumé printed. Download PDF and Open PDF to print are ready.';
-      playSound('ding');
+      printerStop();
+      playSound('stamp');
+      window.setTimeout(() => playSound('ding'), 140);
     }
 
     function startPress() {
@@ -993,7 +1200,10 @@
       if (goLabel) goLabel.textContent = 'Printing…';
       if (liveEl) liveEl.textContent = 'Printing your résumé.';
       setGoBusy(true);
-      playSound('paper');
+
+      // the first print doubles as a "yes" to sound: if the visitor has never
+      // touched the SOUNDS switch, turn field sounds on so the press can whir
+      if (soundPref === null) setSound(true, { silent: true });
 
       if (isReduced()) {
         // reduced motion: skip the feed, pop the finished sheet straight out
@@ -1002,8 +1212,10 @@
         return;
       }
 
-      const start = performance.now();
+      playSound('paper');
       const passes = 7;
+      printerStart({ duration: PRINT_MS / 1000, passes, level: 1 });
+      const start = performance.now();
       const frame = (now) => {
         if (!printing) return;
         const t = Math.min(1, (now - start) / PRINT_MS);
@@ -1099,9 +1311,9 @@
     { re: /\bwhat does wire it up do\b|\bhow does wire it up work\b|\bwhat('s| is) wire it up\b/, a: 'Wire it up swaps a project’s local toy demo for a hand-drawn map of its real build — every box is clickable and explains the actual stack. The demo is the miniature; the map is what was really shipped.', m: 'Wire it up · real stack' },
     { re: /\bwhat('s| is) the tear[- ]off pass\b|\btear[- ]off\b.*\bpass\b|\bhow do i (tear|download|save) (off )?my pass\b|\bhow do i (download|save) the pass\b/, a: 'Collect all four stamps — listen, build, prove, ship — around the site, then hit “Tear off your pass”. It draws a stamped Field Pass PNG on a canvas in your browser and saves it as harsh-aghera-field-pass.png.', m: 'Tear-off pass · 4/4 stamps' },
     { re: /\bwhat does run it yourself do\b|\bhow does the (run it yourself|n[- ]body) (bench|benchmark|button) work\b|\bwhat('s| is) run it yourself\b/, a: '“Run it yourself” runs a real N-body simulation on your device — N = 1,000, 40 steps, direct O(N²) in a Web Worker. The result compares normalised throughput against the CUDA kernel’s ≈ 28.25B pair-interactions/s. It is deliberately not a like-for-like race: the GPU reference is native C++ at N = 10,000 on an RTX 5050.', m: 'Run it yourself · N-body on device' },
-    { re: /\bhow do i (turn on|enable|toggle|turn off|mute) (the )?sounds?\b|\bwhat does the sound (toggle|button) do\b/, a: 'The SOUNDS button in the header toggles small synthesised Web Audio clicks and stamps — no audio files, no network. It starts off by default, and your choice is remembered in this browser.', m: 'Tactile sound · off by default' },
+    { re: /\bhow do i (turn on|enable|toggle|turn off|mute) (the )?sounds?\b|\bwhat does the sound (toggle|button) do\b|\bprinter sound\b|\bzig[- ]?zig\b/, a: 'The SOUNDS button in the header — or the “Press sound” chip beside Print my résumé — toggles small synthesised Web Audio clicks, stamps, dings and the press’s zig-zig-zig stepper whir. No audio files, no network. It starts off by default and your choice is remembered in this browser; the first “Print my résumé” counts as choosing sound on. The opening press only whirs when sounds are on and the browser allows audio before any click.', m: 'Tactile sound · printer ratchet' },
     { re: /\bhow do i (print|save|download) (the )?(field )?dossier\b|\bwhat('s| is) the field dossier\b|\bprint (this|the) (page|site|portfolio|dossier)\b/, a: 'Hit “Print dossier” in the footer (or Ctrl/Cmd + P). A print stylesheet strips the chrome and the interactive demos and lays the site out as an A4 field dossier — cover, projects, timeline.', m: 'Field dossier · print layout' },
-    { re: /\bwhat does the r[eé]sum[eé] press do\b|\bhow does the r[eé]sum[eé] press work\b|\bwhat('s| is) the r[eé]sum[eé] press\b|\bhow do i print (your|the) r[eé]sum[eé]\b/, a: 'The Résumé press in Contact prints a miniature copy of my one-page résumé line by line, right in your browser. Once the sheet pops out, “Download PDF” saves the real PDF (assets/Harsh_Aghera_Resume.pdf) and “Open PDF to print” opens it in a new tab so you can print or save it from your PDF viewer. Nothing is sent anywhere and no physical printer is needed.', m: 'Résumé press · one-page PDF' },
+    { re: /\bwhat does the r[eé]sum[eé] press do\b|\bhow does the r[eé]sum[eé] press work\b|\bwhat('s| is) the r[eé]sum[eé] press\b|\bhow do i print (your|the) r[eé]sum[eé]\b/, a: 'The Résumé press in Contact prints a miniature copy of my one-page résumé line by line — with a synthesised zig-zig-zig printer whir when sounds are on — right in your browser. Once the sheet pops out, “Download PDF” saves the real PDF (assets/Harsh_Aghera_Resume.pdf) and “Open PDF to print” opens it in a new tab so you can print or save it from your PDF viewer. Nothing is sent anywhere and no physical printer is needed.', m: 'Résumé press · one-page PDF' },
   ];
 
   function renderConsoleGuide(query) {
